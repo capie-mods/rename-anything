@@ -6,6 +6,21 @@ turns the section of the version in `mod/descriptor.mod` into the Workshop chang
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-01
+
+- Works better with total conversions such as Kaiserreich, KaiserreduX, The New Order, Millennium
+  Dawn and Old World Blues. Lists that come from the base game are no longer offered there: the
+  Cities tab, the flag list and the portrait list say they are not available with this mod
+  instead of showing cities, flags and leaders of the base game. Renaming countries, leaders,
+  parties, states and cities and every "Restore" keep working.
+- With a mod that changes the base game's map (such as The Road to 56), only the city lists are
+  turned off; flags and portraits stay.
+- A state or country that the lists do not know shows the same message instead of an empty or
+  wrong list.
+- No more error log lines when another mod removes countries of the base game.
+- For total conversions, Rename Anything has to load after them. The Workshop version already
+  does.
+
 ## [0.3.0] - 2026-11-01
 
 - New, needs CAPIE 1.6: country colours on the map. Open the "Colour" tab of the country name
