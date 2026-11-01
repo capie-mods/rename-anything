@@ -6,7 +6,7 @@ turns the section of the version in `mod/descriptor.mod` into the Workshop chang
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-10-29
+## [0.3.0] - 2026-11-01
 
 - New, needs CAPIE 1.6: country colours on the map. Open the "Colour" tab of the country name
   editor or the flag picker; for another country, "Change map colour" in its Diplomacy view or
