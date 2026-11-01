@@ -40,6 +40,7 @@
  RN_SEL_STATE_LBL: "Stan:"
  RN_CITIES_HINT: "Wybierz stan przyciskiem „Miasta” w zakładce Stany albo w widoku stanu na mapie."
  RN_NO_CITIES: "Ten stan nie ma punktów zwycięstwa (miast)."
+ RN_CITIES_NA: "Nazwy miast tego stanu są niedostępne z tym modem. Nazwę stanu nadal można zmienić."
  RN_CITIES_NOTE: "Miasto, którego nazwę zmieniono tutaj, ma pierwotną nazwę i nową w nawiasie. Nazwy zmienione przed tą wersją pokazują tylko nazwę pierwotną."
  RN_CLOSE_TT: "Zamknij"
  RN_INPUT_TITLE: "Zmiana nazwy: [ROOT.RN_TargetTypeLabel]"

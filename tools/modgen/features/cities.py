@@ -28,11 +28,15 @@ from modgen.common import (
 )
 from modgen.features.main_window import DynamicList, TabSpec
 from modgen.features.text_buffers import NameBuffer
+from modgen.features.world import MAP_FOREIGN, guarded_chain
 from modgen.gui import BUTTON_SMALL, WINDOW_END, btn, entry_window, gridbox, txt
 from modgen.script import check_variable, defined_text
 
 VP_NAME_BUFFERS = [NameBuffer(f"VC{k}", f"rn_vpc_{k}", f"rn_vpc_{k}_len") for k in range(VP_SLOTS)]
 """Cities rows: ROOT copies of the names applied here, one buffer per VP slot."""
+
+CITIES_NA = "rn_cities_na"
+"""ROOT variable: 1 when the Cities tab has no data for the selected state (safe mode)."""
 
 VP_ROW_PITCH = 44
 """Vertical distance between two VP rows on the Cities tab."""
@@ -178,17 +182,25 @@ def load_selected_state_effect(states: StateTable) -> str:
         (
             "# State scope -> literal numeric ID and VP slots on ROOT (player). "
             "Includes states without VPs.\n"
+            f"# ROOT.{CITIES_NA} = 1: no row for this state, or another map\n"
+            "# (rn_world_map_foreign, modgen.features.world): the table is the base game's.\n"
         ),
         "rn_load_selected_state = {\n",
+        f"\tROOT = {{ set_variable = {{ {CITIES_NA} = 0 }} }}\n",
     ]
+    chain = []
     for i, (s, vps) in enumerate(states.items()):
         kw = "if" if i == 0 else "else_if"
         sets = "".join(f" set_variable = {{ rn_vp_{k} = {p} }}" for k, p in enumerate(vps))
-        out.append(
+        chain.append(
             f"\t{kw} = {{ limit = {{ state = {s} }} ROOT = {{ "
             f"set_variable = {{ rn_sel_state_id = {s} }} "
             f"set_variable = {{ rn_vp_cnt = {len(vps)} }}{sets} }} }}\n"
         )
+    out += guarded_chain(chain, trigger=MAP_FOREIGN)
+    out.append(f"\telse = {{ ROOT = {{ set_variable = {{ {CITIES_NA} = 1 }} }} }}\n")
+    not_available = f"ROOT = {{ set_variable = {{ {CITIES_NA} = 1 }} }}"
+    out.append(f"\tif = {{ limit = {{ {MAP_FOREIGN} }} {not_available} }}\n")
     out.append("\trn_vp_names_to_root = yes\n}\n\n")
     return "".join(out)
 
@@ -311,7 +323,11 @@ def _triggers() -> str:
         " NOT = { rn_cd_vp_active = yes } NOT = { rn_feature_states_off = yes } }\n"
         for k in range(VP_SLOTS)
     )
-    no_cities = "\t\t\trn_no_cities_visible = { NOT = { check_variable = { rn_vp_cnt > 0 } } }\n"
+    no_cities = (
+        "\t\t\trn_no_cities_visible = { NOT = { check_variable = { rn_vp_cnt > 0 } } "
+        f"NOT = {{ check_variable = {{ {CITIES_NA} = 1 }} }} }}\n"
+        f"\t\t\trn_cities_na_visible = {{ check_variable = {{ {CITIES_NA} = 1 }} }}\n"
+    )
     return no_cities + visible + reset + rename
 
 
@@ -334,6 +350,7 @@ def _elements(y0: int) -> tuple[str, ...]:
         ),
         txt("rn_cities_hint", 20, y0 + 38, "RN_CITIES_HINT", w=520, h=40),
         txt("rn_no_cities", 20, y0 + 90, "RN_NO_CITIES", w=520),
+        txt("rn_cities_na", 20, y0 + 90, "RN_CITIES_NA", w=520, h=40),
     ]
     for k in range(VP_SLOTS):
         y = y0 + VP_ROWS_Y + k * VP_ROW_PITCH

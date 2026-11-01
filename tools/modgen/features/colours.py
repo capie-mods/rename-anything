@@ -45,6 +45,7 @@ from typing import TYPE_CHECKING, NamedTuple
 from modgen.common import GEN_HEADER, LANGS, POLISH
 from modgen.features.catalog_common import STEM, days_left_loc, pack, read_tags, write_leaf
 from modgen.features.textures import TEXTURE_DIR, tga
+from modgen.features.world import guarded_chain
 from modgen.script import check_variable, defined_text
 
 if TYPE_CHECKING:
@@ -573,12 +574,15 @@ def _native_effect(natives: NativeColours) -> list[str]:
     ]
     branches = [(f"has_cosmetic_tag = {k}", v) for k, v in natives.cosmetics.items()]
     branches += [(f"tag = {k}", v) for k, v in natives.tags.items()]
-    for i, (limit, rgb) in enumerate(branches):
-        word = "if" if i == 0 else "else_if"
-        out.append(
-            f"\t{word} = {{ limit = {{ {limit} }} {_rgb_lines(rgb, 'rn_cp_n', temp=True)} "
-            "set_temp_variable = { rn_cp_nk = 1 } }\n"
-        )
+    # Safe mode (another mod's world): a country there is not the base game's, so its colour
+    # is unknown (rn_cp_nk = 0), as for a dynamic tag.
+    out += guarded_chain(
+        [
+            f"\t{'if' if i == 0 else 'else_if'} = {{ limit = {{ {limit} }} "
+            f"{_rgb_lines(rgb, 'rn_cp_n', temp=True)} set_temp_variable = {{ rn_cp_nk = 1 }} }}\n"
+            for i, (limit, rgb) in enumerate(branches)
+        ]
+    )
     out.append("}\n\n")
     return out
 

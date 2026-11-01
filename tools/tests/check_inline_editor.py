@@ -34,6 +34,10 @@ What it checks:
 * Map colour (CAPIE API level 8). ``colour_cases`` runs Apply, Restore, the cooldown, the
   API level gate, the colour rule, the subject options, the colour code entry and the
   carrier's CONTRACT 19.5 statement order.
+* Safe mode (another mod's world). ``world_cases`` checks that no tag-keyed block loads
+  outside a ``meta_effect``, that every generated table calls the world check, and runs the
+  check and the guarded tables (Cities, flags, portraits, colours, character portraits) in
+  the base game and in other worlds.
 * Limited execution. The ApplyVM from ``probes/rn_inline_pair_apply_source``
   runs the real party and country Apply paths: all four groups under every
   government, the I4-M1 placeholder, the tabs, the cooldown, the missing-bridge
@@ -119,6 +123,7 @@ from inline_checks.vm_cases import (  # noqa: E402
     run_stale_sentinel,
     run_tabs,
 )
+from inline_checks.world_cases import run_world_cases  # noqa: E402
 
 
 def main() -> int:
@@ -163,6 +168,7 @@ def main() -> int:
         "switch_cases": run_switch_cases(ctx),
         **run_portrait_cases(),
         **run_colour_cases(),
+        **run_world_cases(),
         "keyboard_refresh_cases": run_keyboard_refresh(
             ctx,
             models_of(MOD / "common" / "scripted_guis", "rename_anything_*.txt")["rn_input_gui"],

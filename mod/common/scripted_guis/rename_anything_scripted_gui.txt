@@ -198,7 +198,8 @@ scripted_gui = {
 		}
 		triggers = {
 			rn_tab_4_click_enabled = { always = no }
-			rn_no_cities_visible = { NOT = { check_variable = { rn_vp_cnt > 0 } } }
+			rn_no_cities_visible = { NOT = { check_variable = { rn_vp_cnt > 0 } } NOT = { check_variable = { rn_cities_na = 1 } } }
+			rn_cities_na_visible = { check_variable = { rn_cities_na = 1 } }
 			rn_vp_name_0_visible = { check_variable = { rn_vp_cnt > 0 } }
 			rn_vp_rename_0_visible = { check_variable = { rn_vp_cnt > 0 } }
 			rn_vp_reset_0_visible = { check_variable = { rn_vp_cnt > 0 } }

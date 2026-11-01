@@ -317,6 +317,7 @@ guiTypes = {
 		}
 		instantTextBoxType = { name = "rn_cities_hint" position = { x = 20 y = 124 } font = "hoi_16mbs" text = "RN_CITIES_HINT" maxWidth = 520 maxHeight = 40 format = left fixedsize = yes }
 		instantTextBoxType = { name = "rn_no_cities" position = { x = 20 y = 176 } font = "hoi_16mbs" text = "RN_NO_CITIES" maxWidth = 520 maxHeight = 24 format = left fixedsize = yes }
+		instantTextBoxType = { name = "rn_cities_na" position = { x = 20 y = 176 } font = "hoi_16mbs" text = "RN_CITIES_NA" maxWidth = 520 maxHeight = 40 format = left fixedsize = yes }
 		instantTextBoxType = { name = "rn_vp_name_0" position = { x = 20 y = 174 } font = "hoi_16mbs" text = "RN_VPROW_0" maxWidth = 300 maxHeight = 40 format = left fixedsize = yes vertical_alignment = center }
 		buttonType = {
 			name = "rn_vp_rename_0"

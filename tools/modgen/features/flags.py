@@ -68,6 +68,7 @@ from modgen.features.catalog_common import (
     selected_name_loc,
     write_leaf,
 )
+from modgen.features.world import ENSURE, FOREIGN, guarded_chain, tag_scopes
 from modgen.script import check_variable
 
 if TYPE_CHECKING:
@@ -420,25 +421,22 @@ def _letter_fill(catalog: FlagCatalog) -> str:
     Returns:
         The effect.
     """
-    out = [
-        "# ROOT scope. Adds the countries of letter rn_fp_letter (1..26), sorted by English\n",
-        "# name, to rn_fp_list. A tag scope works for countries that do not exist yet.\n",
-        "rn_fp_fill_letter = {\n",
+    chain = [
+        f"\t{'if' if not i else 'else_if'} = {{ limit = {{ "
+        f"{check_variable(f'rn_fp_letter = {n}')} }} {tag_scopes(tags, 'rn_fp_list')} }}\n"
+        for i, (n, tags) in enumerate((n, t) for n, t in enumerate(catalog.letters, 1) if t)
     ]
-    first = True
-    for n, tags in enumerate(catalog.letters, start=1):
-        if not tags:
-            continue
-        adds = " ".join(
-            f"{t} = {{ ROOT = {{ add_to_array = {{ rn_fp_list = PREV }} }} }}" for t in tags
-        )
-        word = "if" if first else "else_if"
-        first = False
-        out.append(
-            f"\t{word} = {{ limit = {{ {check_variable(f'rn_fp_letter = {n}')} }} {adds} }}\n"
-        )
-    out.append("}\n\n")
-    return "".join(out)
+    return "".join(
+        [
+            "# ROOT scope. Adds the countries of letter rn_fp_letter (1..26), sorted by English\n",
+            "# name, to rn_fp_list. A tag scope works for countries that do not exist yet. It\n",
+            "# is a meta_effect: a block keyed by a tag the running game lacks is an error when\n",
+            "# the file loads (another mod's world), and a meta_effect is read when it runs.\n",
+            "rn_fp_fill_letter = {\n",
+            *guarded_chain(chain),
+            "}\n\n",
+        ]
+    )
 
 
 def effects(catalog: FlagCatalog) -> str:
@@ -469,12 +467,13 @@ def effects(catalog: FlagCatalog) -> str:
         "# Country scope. Output temp rn_fp_g: pool group of the original tag, 0 = none.\n",
         "rn_fp_group_of = {\n\tset_temp_variable = { rn_fp_g = 0 }\n",
     ]
-    for g, group in enumerate(catalog.groups[:-1], start=1):
-        word = "if" if g == 1 else "else_if"
-        out.append(
-            f"\t{word} = {{ limit = {{ original_tag = {group.tag} }} "
+    out += guarded_chain(
+        [
+            f"\t{'if' if g == 1 else 'else_if'} = {{ limit = {{ original_tag = {group.tag} }} "
             f"set_temp_variable = {{ rn_fp_g = {g} }} }}\n"
-        )
+            for g, group in enumerate(catalog.groups[:-1], start=1)
+        ]
+    )
     out.append("}\n\n")
     leaves = {
         g: " ".join(f"add_to_array = {{ rn_fp_list = {i} }}" for i in group.indices)
@@ -485,8 +484,9 @@ def effects(catalog: FlagCatalog) -> str:
         "# ROOT scope. Input temp rn_fp_g (1..groups). Adds its catalog indices to rn_fp_list.\n"
     )
     out.append("rn_fp_fill_group = {\n")
-    out += dispatch("temp_var:rn_fp_g", 1, groups, leaves, "\t")
-    out.append("}\n\n")
+    out.append(f"\t{ENSURE}\n\tif = {{\n\t\tlimit = {{ NOT = {{ {FOREIGN} }} }}\n")
+    out += dispatch("temp_var:rn_fp_g", 1, groups, leaves, "\t\t")
+    out.append("\t}\n}\n\n")
     out.append(_letter_fill(catalog))
     out.append(
         "# Country scope. Output temp rn_fp_res: the catalog index of the flag the game shows for\n"
@@ -495,9 +495,11 @@ def effects(catalog: FlagCatalog) -> str:
         "# looked at here.\n"
         "rn_fp_resolve_game = {\n\tset_temp_variable = { rn_fp_res = 0 }\n"
     )
-    cosmetic_chain = _resolve_chain(catalog, catalog.cosmetics, "has_cosmetic_tag")
-    out += cosmetic_chain
-    out.append("\tif = {\n\t\tlimit = { check_variable = { temp_var:rn_fp_res = 0 } }\n")
+    out += guarded_chain(_resolve_chain(catalog, catalog.cosmetics, "has_cosmetic_tag"))
+    out.append(
+        "\tif = {\n"
+        f"\t\tlimit = {{ check_variable = {{ temp_var:rn_fp_res = 0 }} NOT = {{ {FOREIGN} }} }}\n"
+    )
     out += [
         "\t" + line
         for line in _resolve_chain(catalog, (g.tag for g in catalog.groups[:-1]), "original_tag")

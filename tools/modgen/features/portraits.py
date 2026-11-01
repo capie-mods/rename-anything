@@ -57,6 +57,7 @@ from modgen.features.catalog_common import (
     selected_name_loc,
     write_leaf,
 )
+from modgen.features.world import ENSURE, FOREIGN, guarded_chain, tag_scopes
 from modgen.script import check_variable, defined_text
 from rncommon.game_data import HAS_DLC_NAMES
 
@@ -743,8 +744,9 @@ def _fill_group(catalog: PortraitCatalog) -> list[str]:
         f"# ROOT.rn_pp_kind ({LEADER} leaders, {GENERAL} generals) and the pack ROOT.rn_pp_pack\n",
         "# (0 base game, k a DLC) to rn_pp_list. No DLC check here: the list is game state.\n",
         "rn_pp_fill_group = {\n",
-        *dispatch("temp_var:rn_pp_g", 1, len(catalog.tags), leaves, "\t"),
-        "}\n\n",
+        f"\t{ENSURE}\n\tif = {{\n\t\tlimit = {{ NOT = {{ {FOREIGN} }} }}\n",
+        *dispatch("temp_var:rn_pp_g", 1, len(catalog.tags), leaves, "\t\t"),
+        "\t}\n}\n\n",
     ]
 
 
@@ -757,29 +759,28 @@ def _fill_letter(catalog: PortraitCatalog) -> list[str]:
     Returns:
         Lines.
     """
-    out = [
-        "# ROOT scope. Adds the countries of letter rn_pp_letter that have portraits of the kind\n",
-        "# rn_pp_kind in the pack rn_pp_pack, sorted by English name, to rn_pp_list.\n",
-        "rn_pp_fill_letter = {\n",
-    ]
-    first = True
+    chain: list[str] = []
     for (kind, pack), letters in catalog.letters.items():
         for n, tags in enumerate(letters, start=1):
             if not tags:
                 continue
-            adds = " ".join(
-                f"{t} = {{ ROOT = {{ add_to_array = {{ rn_pp_list = PREV }} }} }}" for t in tags
-            )
-            word = "if" if first else "else_if"
-            first = False
             cond = (
                 f"check_variable = {{ rn_pp_kind = {kind} }} "
                 f"check_variable = {{ rn_pp_pack = {pack} }} "
                 f"{check_variable(f'rn_pp_letter = {n}')}"
             )
-            out.append(f"\t{word} = {{ limit = {{ {cond} }} {adds} }}\n")
-    out.append("}\n\n")
-    return out
+            word = "else_if" if chain else "if"
+            chain.append(
+                f"\t{word} = {{ limit = {{ {cond} }} {tag_scopes(tags, 'rn_pp_list')} }}\n"
+            )
+    return [
+        "# ROOT scope. Adds the countries of letter rn_pp_letter that have portraits of the kind\n",
+        "# rn_pp_kind in the pack rn_pp_pack, sorted by English name, to rn_pp_list. It is a\n",
+        "# meta_effect (world.tag_scopes): a block keyed by a missing tag fails to load.\n",
+        "rn_pp_fill_letter = {\n",
+        *guarded_chain(chain),
+        "}\n\n",
+    ]
 
 
 def _entry_info(catalog: PortraitCatalog) -> list[str]:
@@ -882,12 +883,13 @@ def effects(catalog: PortraitCatalog) -> str:
         "# Country scope. Output temp rn_pp_g: portrait group of the original tag, 0 = none.\n",
         "rn_pp_group_of = {\n\tset_temp_variable = { rn_pp_g = 0 }\n",
     ]
-    for g, tag in enumerate(catalog.tags, start=1):
-        word = "if" if g == 1 else "else_if"
-        out.append(
-            f"\t{word} = {{ limit = {{ original_tag = {tag} }} "
+    out += guarded_chain(
+        [
+            f"\t{'if' if g == 1 else 'else_if'} = {{ limit = {{ original_tag = {tag} }} "
             f"set_temp_variable = {{ rn_pp_g = {g} }} }}\n"
-        )
+            for g, tag in enumerate(catalog.tags, start=1)
+        ]
+    )
     out.append("}\n\n")
     out += _fill_group(catalog)
     out += _fill_letter(catalog)

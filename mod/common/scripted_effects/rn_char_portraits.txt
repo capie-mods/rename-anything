@@ -2,11 +2,13 @@
 # Characters list mini portraits (char_portraits.py). CHARACTER scope: stores the
 # portrait value in rn_cp_v (cached per table in rn_cp_c) and returns it in temp rn_cp_t.
 rn_char_portrait_index = {
+	rn_world_ensure = yes
 	if = {
 		limit = { NOT = { check_variable = { rn_cp_c = 13908 } } }
 		set_variable = { rn_cp_v = 0 }
 		set_variable = { rn_cp_c = 13908 }
-		if = {
+		if = { limit = { rn_world_foreign = yes } }
+		else_if = {
 			limit = { ROOT = { original_tag = ABK } }
 			if = { limit = { ROOT = { has_character = ABK_kirilli_bechvaya } } if = { limit = { is_character = ABK_kirilli_bechvaya } set_variable = { rn_cp_v = 661 } } }
 		}

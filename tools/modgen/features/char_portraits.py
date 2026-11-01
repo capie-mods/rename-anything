@@ -31,6 +31,7 @@ from pathlib import Path
 from modgen.common import GEN_HEADER
 from modgen.features import portraits
 from modgen.features.catalog_common import read_tags
+from modgen.features.world import ENSURE, FOREIGN
 
 GFX_FILE = "interface/rn_char_portraits.gfx"
 """Sprites of the mini portraits (``GFX_rnchp_<value>``)."""
@@ -348,6 +349,9 @@ def effects(data: CharPortraits) -> str:
     is a nested ``if``, not an ``else_if`` limit, so the result does not depend on whether a limit
     stops at its first false trigger; the tokens are unique, so at most one row matches.
 
+    In safe mode (another mod's world, :mod:`modgen.features.world`) no group runs and every row
+    shows the game's unknown portrait (value 0).
+
     Args:
         data: The values and textures.
 
@@ -372,10 +376,12 @@ def effects(data: CharPortraits) -> str:
         f"# portrait value in {VALUE_VAR} (cached per table in {CACHE_VAR})"
         f" and returns it in temp {TEMP_VAR}.\n"
         "rn_char_portrait_index = {\n"
+        f"\t{ENSURE}\n"
         f"\tif = {{\n\t\tlimit = {{ NOT = {{ check_variable = {{ {CACHE_VAR} = {fp} }} }} }}\n"
         f"\t\tset_variable = {{ {VALUE_VAR} = 0 }}\n"
         f"\t\tset_variable = {{ {CACHE_VAR} = {fp} }}\n"
-        f"{body}\t}}\n"
+        f"\t\tif = {{ limit = {{ {FOREIGN} }} }}\n"
+        f"{body.replace(chr(9) * 2 + 'if = ', chr(9) * 2 + 'else_if = ', 1)}\t}}\n"
         f"\tset_temp_variable = {{ {TEMP_VAR} = {VALUE_VAR} }}\n"
         "}\n"
     )

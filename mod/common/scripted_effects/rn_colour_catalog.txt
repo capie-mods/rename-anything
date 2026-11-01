@@ -203,7 +203,9 @@ rn_cp_match_preset = {
 # country is not seen.
 rn_cp_native = {
 	set_temp_variable = { rn_cp_nk = 0 }
-	if = { limit = { has_cosmetic_tag = AFG_BUK_emirate } set_temp_variable = { rn_cp_nr = 0 } set_temp_variable = { rn_cp_ng = 102 } set_temp_variable = { rn_cp_nb = 153 } set_temp_variable = { rn_cp_nk = 1 } }
+	rn_world_ensure = yes
+	if = { limit = { rn_world_foreign = yes } }
+	else_if = { limit = { has_cosmetic_tag = AFG_BUK_emirate } set_temp_variable = { rn_cp_nr = 0 } set_temp_variable = { rn_cp_ng = 102 } set_temp_variable = { rn_cp_nb = 153 } set_temp_variable = { rn_cp_nk = 1 } }
 	else_if = { limit = { has_cosmetic_tag = AFG_central_asia } set_temp_variable = { rn_cp_nr = 41 } set_temp_variable = { rn_cp_ng = 82 } set_temp_variable = { rn_cp_nb = 163 } set_temp_variable = { rn_cp_nk = 1 } }
 	else_if = { limit = { has_cosmetic_tag = AFG_confederation_pak } set_temp_variable = { rn_cp_nr = 48 } set_temp_variable = { rn_cp_ng = 96 } set_temp_variable = { rn_cp_nb = 48 } set_temp_variable = { rn_cp_nk = 1 } }
 	else_if = { limit = { has_cosmetic_tag = AFG_mughal_emirate } set_temp_variable = { rn_cp_nr = 48 } set_temp_variable = { rn_cp_ng = 96 } set_temp_variable = { rn_cp_nb = 48 } set_temp_variable = { rn_cp_nk = 1 } }

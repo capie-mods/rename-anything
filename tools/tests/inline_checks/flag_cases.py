@@ -29,6 +29,7 @@ import copy
 import re
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
+from functools import cache
 from typing import Any
 
 from inline_checks.constants import ACTIONS_Y, MOD, PANEL_WIDTH, SOURCE, VM_TODAY
@@ -125,7 +126,7 @@ def read_catalog() -> Catalog:
     tags = [
         get(get(v, "limit"), "original_tag")
         for k, _, v in effects["rn_fp_group_of"]
-        if k in {"if", "else_if"}
+        if k in {"if", "else_if"} and any(n[0] == "original_tag" for n in get(v, "limit"))
     ]
     cosmetics = [
         get(get(v, "limit"), "has_cosmetic_tag")
@@ -252,6 +253,12 @@ class Nation:
     leader: bool = False
     """A character that leads its country."""
 
+    state_id: int = 0
+    """For the VM's state scope (``every_state``): the state ID."""
+
+    region: int = 0
+    """For the VM's state scope: the strategic region of the state."""
+
 
 @dataclass(frozen=True)
 class Ref:
@@ -259,6 +266,58 @@ class Ref:
 
     tag: str
     """Tag."""
+
+
+STATE_SCOPE = "__state__"
+"""VM key of the state scope that ``every_state`` visits."""
+
+WORLD_FILE = "rn_world.txt"
+"""The generated safe-mode check (effects) and its trigger, in ``mod/common``."""
+
+
+@cache
+def world_script() -> tuple[dict[str, Any], dict[str, Any]]:
+    """Return the generated safe-mode effects and triggers (``rn_world.txt``).
+
+    Returns:
+        Effects and triggers by name.
+    """
+    return (
+        declarations(MOD / "common" / "scripted_effects", WORLD_FILE),
+        declarations(MOD / "common" / "scripted_triggers", WORLD_FILE),
+    )
+
+
+@cache
+def checked_flag() -> str:
+    """Return the global flag that marks a save as checked by this build.
+
+    Returns:
+        ``rn_world_<fingerprint>`` from the generated check.
+    """
+    text = (MOD / "common" / "scripted_effects" / WORLD_FILE).read_text(encoding="utf-8")
+    return re.search(r"set_global_flag = (rn_world_\d+)", text)[1]  # type: ignore[index]
+
+
+@cache
+def matching_world() -> tuple[tuple[tuple[int, int], ...], tuple[str, ...]]:
+    """Return a map and tag set that pass the generated ``rn_world_check`` (the base game).
+
+    The anchors and counts are read back from the generated check, so the VM's base game
+    is exactly the world the generator wrote down: the anchor states in their regions,
+    filler states up to the state count, and the anchor tags.
+
+    Returns:
+        ``((state, region), ...)`` and the defined tags.
+    """
+    text = (MOD / "common" / "scripted_effects" / WORLD_FILE).read_text(encoding="utf-8")
+    count = int(re.search(r"temp_var:rn_world_n = (\d+)", text)[1])  # type: ignore[index]
+    anchors = [(int(s), int(r)) for s, r in re.findall(r"state = (\d+) region = (\d+)", text)]
+    tags = tuple(re.findall(r"\btag = ([A-Z][A-Z0-9]{2})\b", text))
+    taken = {s for s, _ in anchors}
+    filler = (s for s in range(1, count * 2 + 2) if s not in taken)
+    states = [*anchors, *((next(filler), 0) for _ in range(count - len(anchors)))]
+    return tuple(sorted(states)), tags
 
 
 class FlagVM:
@@ -277,8 +336,17 @@ class FlagVM:
             triggers: Scripted trigger bodies.
             root: Tag of the player.
         """
-        self.effects = effects
-        self.triggers = triggers
+        world_effects, world_triggers = world_script()
+        self.effects = {**world_effects, **effects}
+        self.triggers = {**world_triggers, **triggers}
+        # A save of the base game that this build already checked (rn_world_ensure ran once,
+        # nothing foreign). world_cases clears it to run the check itself.
+        self.global_flags: set[str] = {checked_flag()}
+        states, tags = matching_world()
+        self.world_states: dict[int, int] = dict(states)
+        """Every state of the VM's map: ID to strategic region (safe mode, ``every_state``)."""
+        self.world_tags: set[str] = set(tags)
+        """Every defined tag (``global.countries``)."""
         self.nations: dict[str, Nation] = {}
         self.root = root
         self.stack: list[str] = [root]
@@ -484,6 +552,9 @@ class FlagVM:
             "is_ai": lambda: here.ai == (value == "yes"),
             "exists": lambda: here.exists == (value == "yes"),
             "is_country_leader": lambda: here.leader == (value == "yes"),
+            "has_global_flag": lambda: value in self.global_flags,
+            "state": lambda: here.state_id == int(value),
+            "region": lambda: here.region == int(value),
             "always": lambda: value == "yes",
             "has_game_rule": lambda: (
                 self.rules.get(get(value, "rule"), get(value, "rule").upper() + "_ON")
@@ -528,6 +599,40 @@ class FlagVM:
             taken = None
             self.effect(key, op, value)
 
+    def meta_effect(self, value: list[Any]) -> None:
+        """Run a ``meta_effect``: its ``text`` with every ``[PARAM]`` replaced, as the game does.
+
+        The game reads the text only when the effect runs, so a tag in it that the running
+        game lacks is no load error; here, a tag scope that is no VM country fails loudly.
+
+        Args:
+            value: The ``meta_effect`` body (``text`` and the parameters).
+        """
+        params = {k: v.strip('"') for k, _, v in value if k != "text"}
+
+        def sub(node: Any) -> Any:  # noqa: ANN401 - untyped parse tree
+            """Replace the parameters in a parse-tree node.
+
+            Args:
+                node: Node, node list or string.
+
+            Returns:
+                The node with every ``[PARAM]`` replaced.
+            """
+            if isinstance(node, list):
+                return [sub(n) for n in node]
+            if isinstance(node, tuple):
+                return tuple(sub(n) for n in node)
+            if isinstance(node, str):
+                for name, text in params.items():
+                    node = node.replace(f"[{name}]", text)
+            return node
+
+        text = sub(get(value, "text"))
+        for key, _, _ in text:
+            assert self.scope_of(key) is not None, ("meta_effect scope", key)
+        self.execute(text)
+
     def write(self, name: str, value: Any) -> None:  # noqa: ANN401 - Decimal or Ref
         """Set a country variable and record the write.
 
@@ -538,7 +643,7 @@ class FlagVM:
         self.here.vars[name] = value
         self.writes.append((self.here.tag, name))
 
-    def effect(self, key: str, op: str, value: Any) -> None:  # noqa: ANN401, ARG002, C901, PLR0911, PLR0912 - one branch per effect
+    def effect(self, key: str, op: str, value: Any) -> None:  # noqa: ANN401, ARG002, C901, PLR0911, PLR0912, PLR0915 - one branch per effect
         """Execute one effect.
 
         Args:
@@ -555,6 +660,37 @@ class FlagVM:
             self.run(key)
             return
         if key == "log":
+            return
+        if key in {"set_global_flag", "clr_global_flag"}:
+            (self.global_flags.add if key == "set_global_flag" else self.global_flags.discard)(
+                value
+            )
+            return
+        if key == "meta_effect":
+            self.meta_effect(value)
+            return
+        if key == "every_state":
+            scope = self.nations[STATE_SCOPE] = Nation(STATE_SCOPE)
+            self.stack.append(STATE_SCOPE)
+            try:
+                for scope.state_id, scope.region in sorted(self.world_states.items()):
+                    self.execute(value)
+            finally:
+                self.stack.pop()
+                del self.nations[STATE_SCOPE]
+            return
+        if key == "for_each_scope_loop":
+            assert get(value, "array") == "global.countries", ("scope loop not modelled", value)
+            body = [n for n in value if n[0] != "array"]
+            for tag in sorted(self.world_tags):
+                if tag in self.nations:
+                    self.scoped(tag, lambda: self.execute(body))
+                    continue
+                self.nations[tag] = Nation(tag, exists=False)
+                try:
+                    self.scoped(tag, lambda: self.execute(body))
+                finally:
+                    del self.nations[tag]
             return
         if key == "every_character":
             limit = next((v for k, _, v in value if k == "limit"), [])

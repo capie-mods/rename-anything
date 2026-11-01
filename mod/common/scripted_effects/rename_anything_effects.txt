@@ -15,7 +15,7 @@
 #   rn_chars_all / rn_chars_page, rn_cpage, rn_cpages, rn_cpage_disp
 #   rn_states_all / rn_states_page, rn_spage, rn_spages, rn_spage_disp
 #   rn_sel_state    typed state scope; rn_sel_state_id is its numeric map ID
-#   rn_sel_state_arr, rn_vp_cnt, rn_vp_0..4 (Cities tab)
+#   rn_sel_state_arr, rn_vp_cnt, rn_vp_0..4, rn_cities_na (Cities tab)
 #   rn_cname / rn_cname_len, rn_cadj / rn_cadj_len (country name / adjective buffers)
 # Country flags: rn_open (main window), rn_input (text input window)
 #   rn_gui_dirty    refresh gate (scripted GUI dirty) of the legacy windows; bumped by rn_gui_touch
@@ -189,6 +189,7 @@ rn_select_state = {
 	}
 	clear_array = rn_sel_state_arr
 	set_variable = { rn_vp_cnt = 0 }
+	set_variable = { rn_cities_na = 0 } # 1: no city data for this state (generated rn_load_selected_state)
 	set_variable = { rn_sel_state_id = 0 }
 	set_variable = { rn_vp_0 = 0 }
 	set_variable = { rn_vp_1 = 0 }

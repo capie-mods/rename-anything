@@ -2,8 +2,13 @@
 # Generated scripted effects (country scope = player ROOT).
 
 # State scope -> literal numeric ID and VP slots on ROOT (player). Includes states without VPs.
+# ROOT.rn_cities_na = 1: no row for this state, or another map
+# (rn_world_map_foreign, modgen.features.world): the table is the base game's.
 rn_load_selected_state = {
-	if = { limit = { state = 1 } ROOT = { set_variable = { rn_sel_state_id = 1 } set_variable = { rn_vp_cnt = 1 } set_variable = { rn_vp_0 = 3838 } } }
+	ROOT = { set_variable = { rn_cities_na = 0 } }
+	rn_world_ensure = yes
+	if = { limit = { rn_world_map_foreign = yes } }
+	else_if = { limit = { state = 1 } ROOT = { set_variable = { rn_sel_state_id = 1 } set_variable = { rn_vp_cnt = 1 } set_variable = { rn_vp_0 = 3838 } } }
 	else_if = { limit = { state = 2 } ROOT = { set_variable = { rn_sel_state_id = 2 } set_variable = { rn_vp_cnt = 3 } set_variable = { rn_vp_0 = 9904 } set_variable = { rn_vp_1 = 11846 } set_variable = { rn_vp_2 = 13413 } } }
 	else_if = { limit = { state = 3 } ROOT = { set_variable = { rn_sel_state_id = 3 } set_variable = { rn_vp_cnt = 2 } set_variable = { rn_vp_0 = 9620 } set_variable = { rn_vp_1 = 663 } } }
 	else_if = { limit = { state = 4 } ROOT = { set_variable = { rn_sel_state_id = 4 } set_variable = { rn_vp_cnt = 2 } set_variable = { rn_vp_0 = 11666 } set_variable = { rn_vp_1 = 732 } } }
@@ -1084,6 +1089,8 @@ rn_load_selected_state = {
 	else_if = { limit = { state = 1079 } ROOT = { set_variable = { rn_sel_state_id = 1079 } set_variable = { rn_vp_cnt = 3 } set_variable = { rn_vp_0 = 4543 } set_variable = { rn_vp_1 = 7887 } set_variable = { rn_vp_2 = 4718 } } }
 	else_if = { limit = { state = 1080 } ROOT = { set_variable = { rn_sel_state_id = 1080 } set_variable = { rn_vp_cnt = 1 } set_variable = { rn_vp_0 = 12632 } } }
 	else_if = { limit = { state = 1081 } ROOT = { set_variable = { rn_sel_state_id = 1081 } set_variable = { rn_vp_cnt = 2 } set_variable = { rn_vp_0 = 2211 } set_variable = { rn_vp_1 = 8241 } } }
+	else = { ROOT = { set_variable = { rn_cities_na = 1 } } }
+	if = { limit = { rn_world_map_foreign = yes } ROOT = { set_variable = { rn_cities_na = 1 } } }
 	rn_vp_names_to_root = yes
 }
 

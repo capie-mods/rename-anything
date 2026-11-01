@@ -23,3 +23,11 @@ defined_text = {
 	text = { trigger = { rn_pp_cooldown_active = yes } localization_key = RN_PP_CD_ACTIVE }
 	text = { localization_key = RN_IPP_EMPTY }
 }
+
+# Empty grid or country list: safe mode (another mod's world, tools/modgen/features/world.py)
+# says the list is not available; otherwise the country has nothing in the list.
+defined_text = {
+	name = RN_PP_EMPTY_TEXT
+	text = { trigger = { rn_world_foreign = yes } localization_key = RN_PP_EMPTY_MOD }
+	text = { localization_key = RN_PP_EMPTY_GAME }
+}

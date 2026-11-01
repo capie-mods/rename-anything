@@ -60,6 +60,13 @@ or a multiplayer test.
 Usage::
 
     python tools/check.py ["C:/path/to/Hearts of Iron IV"]
+    python tools/check.py "C:/path/to/Hearts of Iron IV" --world-of "C:/path/to/a/mod"
+
+The second form checks nothing in ``mod/``. It reads another mod over the game (its files
+win, ``replace_path`` drops the game's) and prints what the mod's safe mode would switch
+on in that world (``modgen.features.world``): the safe mode of the country tables and the
+map level of the city table, each ``on`` or ``off``, and one line per failed comparison. It
+exits with 0 either way, and with 1 when the mod folder is missing.
 """
 
 import glob
@@ -68,6 +75,7 @@ import re
 import sys
 from pathlib import Path
 
+from modgen.features import world
 from rncommon.game_data import (
     DEFAULT_GAME,
     HAS_DLC_NAMES,
@@ -591,6 +599,40 @@ def run_checks(game: GameData) -> list[str]:
     return bad
 
 
+def world_report(game_path: str, mod: str) -> int:
+    """Print whether safe mode would switch on with another mod over the game.
+
+    Args:
+        game_path: Game folder (the world the generator reads).
+        mod: Folder of the other mod, for example a Workshop item.
+
+    Returns:
+        0, or 1 when the mod folder does not exist.
+    """
+    if not Path(mod).is_dir():
+        print(f"mod folder not found: {mod}", file=sys.stderr)
+        return 1
+    found = world.verdict(world.read_world(game_path), world.read_map(game_path, mod))
+    print(f"world of {mod}")
+    print(f"  safe mode (flags, portraits, colours, character portraits off): {_on(found.foreign)}")
+    print(f"  map (city names off): {_on(found.map_foreign)}")
+    for reason in found.reasons:
+        print(f"  - {reason}")
+    return 0
+
+
+def _on(value: bool) -> str:  # noqa: FBT001 - a printed flag
+    """Return ``on`` or ``off``.
+
+    Args:
+        value: The flag.
+
+    Returns:
+        The word.
+    """
+    return "on" if value else "off"
+
+
 def main() -> None:
     """Run every check in order, print the findings and exit with 0 or 1.
 
@@ -599,6 +641,8 @@ def main() -> None:
             history, otherwise with 1 when anything was found and 0 when not.
     """
     game_path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_GAME
+    if len(sys.argv) == 4 and sys.argv[2] == "--world-of":  # noqa: PLR2004 - check.py game --world-of mod
+        raise SystemExit(world_report(game_path, sys.argv[3]))
     game = GameInstallation(game_path)
     os.chdir(MOD)
     if not game.has_state_history():

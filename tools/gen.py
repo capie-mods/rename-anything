@@ -110,7 +110,7 @@ import sys
 
 from modgen.build import summary, write_all
 from modgen.common import MOD
-from modgen.features import char_portraits, colours
+from modgen.features import char_portraits, colours, world
 from modgen.features.flags import read_catalog
 from modgen.features.portraits import read_catalog as read_portraits
 from modgen.output import DiskSink
@@ -155,6 +155,7 @@ def main() -> int:
         char_data=char_data,
         natives=colours.read_natives(args.game),
         native_portrait_test=args.native_portrait_test,
+        world_data=world.read_world(args.game),
     )
     if args.native_portrait_test:
         print("NATIVE PORTRAIT TEST ON: do not commit mod/; re-run without the flag after the test")

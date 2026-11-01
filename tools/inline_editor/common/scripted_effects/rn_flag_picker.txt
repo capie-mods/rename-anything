@@ -357,9 +357,12 @@ rn_fp_rights = {
 # change the rule while a picker is open, so this runs at Apply. Uses rn_fp_list as scratch.
 rn_fp_sel_allowed = {
 	rn_fp_catalog = yes
+	rn_world_ensure = yes
 	set_temp_variable = { rn_fp_ok = 0 }
 	if = {
-		limit = { check_variable = { rn_fp_sel > 0 } NOT = { check_variable = { rn_fp_sel > temp_var:rn_fp_n } } }
+		# Safe mode (another mod's world, tools/modgen/features/world.py): the catalog is the base
+		# game's, so no flag of it is offered or applied there.
+		limit = { check_variable = { rn_fp_sel > 0 } NOT = { check_variable = { rn_fp_sel > temp_var:rn_fp_n } } NOT = { rn_world_foreign = yes } }
 		if = {
 			limit = { has_game_rule = { rule = rn_flag_pool option = RN_FLAG_POOL_ALL } }
 			set_temp_variable = { rn_fp_ok = 1 }

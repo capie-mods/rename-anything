@@ -29,6 +29,7 @@ from modgen.features import (
     portraits,
     refresh,
     switches,
+    world,
 )
 from modgen.features.text_buffers import INPUT_BUFFER, slot_tables
 from modgen.features.textures import gen_textures, tga
@@ -113,10 +114,12 @@ def test_vp_lookup_uses_buckets_and_fallback_names() -> None:
 
 
 def test_load_selected_state_effect() -> None:
-    """One branch per state, in table order, with a literal ID and the VP slots."""
+    """One branch per state, in table order, with a literal ID and the VP slots; safe mode first."""
     effect = cities.load_selected_state_effect(SAMPLE_STATES)
     assert effect.count("limit = { state = ") == len(SAMPLE_STATES)
-    assert "\tif = { limit = { state = 1 }" in effect
+    assert "\trn_world_ensure = yes\n\tif = { limit = { rn_world_map_foreign = yes } }\n" in effect
+    assert "\telse_if = { limit = { state = 1 }" in effect
+    assert "\telse = { ROOT = { set_variable = { rn_cities_na = 1 } } }" in effect
     assert "set_variable = { rn_vp_cnt = 0 } }" in effect
     assert f"rn_vp_{VP_SLOTS - 1} = 9" in effect
 
@@ -277,6 +280,7 @@ def test_generator_reproduces_committed_mod() -> None:
         portrait_catalog=portrait_catalog,
         char_data=char_portraits.read(DEFAULT_GAME, portrait_catalog),
         natives=colours.read_natives(DEFAULT_GAME),
+        world_data=world.read_world(DEFAULT_GAME),
     )
     assert flags.CATALOG_EFFECTS in sink.files
     for relative, data in sink.files.items():

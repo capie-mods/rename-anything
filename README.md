@@ -270,8 +270,13 @@ on a copy.
 
 **Does it work with other mods?**
 It should work with mods that leave the Politics panel and the state view alone. Mods that replace
-`countrypoliticsview.gui` or the same scripted GUIs can conflict. Mods that change the map, state
-or province IDs, or add victory points, need the city tables regenerated.
+`countrypoliticsview.gui` or the same scripted GUIs can conflict. The city, flag and portrait
+lists come from the base game. With a total conversion (Kaiserreich, The New Order, Millennium
+Dawn and others) the mod notices the other world and says those lists are not available there;
+with a mod that only changes the map (The Road to 56) only the city lists are turned off.
+Renaming and Restore keep working. A total conversion must load before Rename Anything (the
+Workshop item does; a local copy needs a descriptor file name that sorts after `ugc_`, see
+above). To see what a mod would turn off: `python tools/check.py "<game>" --world-of "<mod>"`.
 
 ## Development
 

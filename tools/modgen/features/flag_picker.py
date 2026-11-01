@@ -669,7 +669,7 @@ _TRIGGERS = """\t\t\trn_fp_reset_visible = { has_variable = capie_cf_ver }
 \t\t\trn_fp_note_overlord_visible = { ROOT = { check_variable = { rn_fp_ovl > 0 } check_variable = { rn_fp_sel = rn_fp_ovl } NOT = { check_variable = { rn_fp_sel = rn_fp_init } } } }
 \t\t\trn_fp_grid_visible = { ROOT = { check_variable = { rn_fp_view = 1 } } }
 \t\t\trn_fp_rows_grid_visible = { ROOT = { check_variable = { rn_fp_view = 2 } } }
-\t\t\trn_fp_empty_visible = { ROOT = { check_variable = { rn_fp_view = 1 } check_variable = { rn_fp_cells^num = 0 } } }
+\t\t\trn_fp_empty_visible = { ROOT = { OR = { AND = { check_variable = { rn_fp_view = 1 } check_variable = { rn_fp_cells^num = 0 } } AND = { check_variable = { rn_fp_view = 2 } check_variable = { rn_fp_rows^num = 0 } } } } }
 \t\t\trn_fp_cell_sel_visible = { check_variable = { rn_fp_v = ROOT.rn_fp_sel } }
 \t\t\trn_fp_row_name_visible = { NOT = { is_in_array = { array = ROOT.rn_fp_src_arr value = THIS } } }
 \t\t\trn_fp_row_name_on_visible = { is_in_array = { array = ROOT.rn_fp_src_arr value = THIS } }

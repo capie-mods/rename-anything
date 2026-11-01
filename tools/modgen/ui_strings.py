@@ -124,6 +124,13 @@ UI: dict[str, tuple[str, str]] = {
         "This state has no victory points.",
         "Ten stan nie ma punktów zwycięstwa (miast).",
     ),
+    "RN_CITIES_NA": (
+        (
+            "City names for this state are not available with this mod. "
+            "You can still rename the state."
+        ),
+        ("Nazwy miast tego stanu są niedostępne z tym modem. Nazwę stanu nadal można zmienić."),
+    ),
     "RN_CITIES_NOTE": (
         (
             "A city renamed here shows its original name and the new one in brackets. "

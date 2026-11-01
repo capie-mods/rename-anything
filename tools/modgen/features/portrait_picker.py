@@ -609,7 +609,7 @@ _TRIGGERS = """\t\t\trn_pp_preview_visible = { ROOT = { check_variable = { rn_pp
 \t\t\trn_pp_note_visible = { ROOT = { NOT = { check_variable = { rn_pp_sel > 0 } } } }
 \t\t\trn_pp_grid_visible = { ROOT = { check_variable = { rn_pp_view = 1 } } }
 \t\t\trn_pp_rows_grid_visible = { ROOT = { check_variable = { rn_pp_view = 2 } } }
-\t\t\trn_pp_empty_visible = { ROOT = { check_variable = { rn_pp_view = 1 } check_variable = { rn_pp_cells^num = 0 } } }
+\t\t\trn_pp_empty_visible = { ROOT = { OR = { AND = { check_variable = { rn_pp_view = 1 } check_variable = { rn_pp_cells^num = 0 } } AND = { check_variable = { rn_pp_view = 2 } check_variable = { rn_pp_rows^num = 0 } } } } }
 \t\t\trn_pp_cell_sel_visible = { check_variable = { rn_pp_v = ROOT.rn_pp_sel } }
 \t\t\trn_pp_row_name_visible = { NOT = { is_in_array = { array = ROOT.rn_pp_src_arr value = THIS } } }
 \t\t\trn_pp_row_name_on_visible = { is_in_array = { array = ROOT.rn_pp_src_arr value = THIS } }

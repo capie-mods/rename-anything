@@ -32,6 +32,7 @@ from modgen.features import (
     states,
     switches,
     textures,
+    world,
 )
 from modgen.features.text_buffers import BUFFERS, PREVIOUS_NAME_BUFFER, slot_tables
 
@@ -205,6 +206,7 @@ def write_all(  # noqa: PLR0913 - one optional input per generated catalog, keyw
     char_data: char_portraits.CharPortraits | None = None,
     natives: colours.NativeColours = colours.NO_NATIVES,
     native_portrait_test: bool = False,
+    world_data: world.World | None = None,
 ) -> None:
     """Write every generated file.
 
@@ -217,6 +219,8 @@ def write_all(  # noqa: PLR0913 - one optional input per generated catalog, keyw
         char_data: Mini portraits of the Characters list; without them the list shows no portraits.
         natives: The game's map colours (the colour picker's start and "My colour").
         native_portrait_test: Add the native portrait experiment (review R2); never committed.
+        world_data: The base game's world for safe mode (``rn_world_check``); every catalog
+            effect calls it, so the real build always passes it.
     """
     sink.write_text(SCRIPTED_LOC_FILE, scripted_loc(states_table, keys))
     sink.write_text(TRIGGERS_FILE, generated_triggers())
@@ -226,6 +230,9 @@ def write_all(  # noqa: PLR0913 - one optional input per generated catalog, keyw
     sink.write_text(GUI_FILE, gui(native_test=native_portrait_test))
     sink.write_text(GFX_FILE, textures.gen_gfx())
     sink.write_text(refresh.ON_ACTIONS_FILE, GEN_HEADER + refresh.on_actions())
+    if world_data is not None:
+        for rel, text, bom in world.write_files(world_data):
+            sink.write_text(rel, text, bom=bom)
     for name, data in textures.gen_textures().items():
         sink.write_bytes(f"{textures.TEXTURE_DIR}/{name}", data)
     for rel, text, bom in switches.write_files():
