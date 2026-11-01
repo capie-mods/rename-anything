@@ -1,0 +1,299 @@
+# Runtime catalogs (CAPIE API level 9, CAPIE 1.7; CONTRACT section 21 and the section 18 amendment,
+# CAPIE docs/contributing/api9-runtime-catalogs-spec.md section 11). The flag and portrait pickers and
+# the Cities tab list what the running game has, whatever mods are loaded. The windows and the record
+# copies (rn_fpr_take_*, rn_ppr_take_*) are generated (tools/modgen/features/runtime_catalog.py).
+#
+# A list click is a CAPIE catalog action: its command carries the records of spec 5.3 (capie_cap,
+# capie_catalog, capie_cat, the page, and for a pick the item's NAME). Every client runs the command
+# with the same records, so what is stored here is the same everywhere. A pick stores a name, never a
+# position in CAPIE's list, so a save stays valid with other mods or after an update.
+#
+# State on ROOT (the player):
+#   rn_capie_api, flag rn_capie_seen   CAPIE API level of the latest command records (0: no CAPIE);
+#                                      also learned by every CAPIE editor Apply (rn_cv1_header)
+#   rn_fpr_mode                        0 waiting for the first list click, 1 the running game's list,
+#                                      2 the static picker (CAPIE older than 1.7, or no catalog)
+#   rn_fpr_all                         1 while the list shows every flag, not the country's own
+#   rn_fpr_par/_pg/_pgs/_cn/_pn, rn_fpr_cells   the page CAPIE shows (slot set, page, pages, count)
+#   rn_fpr_sel = 1, rn_fpr_s + rn_fpr_len, rn_fpr_cos + rn_fpr_cos_len, rn_fpr_ppar, rn_fpr_sel_all
+#                                      the picked flag: stem, cosmetic snapshot (-1 none), preview set,
+#                                      picked from the "All" list
+#   rn_ppr_*                           the same for portraits; rn_ppr_ss + rn_ppr_slen the small one
+# Errors (temp rn_cv1_err, besides the pickers' own): 22 CAPIE 1.7 cannot list the running game's
+# items now (the static picker is shown), 23 the list changed before the click arrived, or nothing is
+# picked (click again).
+
+# ROOT scope. The API level of this command's records (absent: 0, no CAPIE).
+rn_cat_learn = {
+	set_variable = { rn_capie_api = temp_var:capie_cap }
+	set_country_flag = rn_capie_seen
+}
+
+# ----------------------------------------------------------------------------- flags
+
+# ROOT scope, when a flag picker opens: the runtime window waits for the first list click, unless the
+# latest records said CAPIE is older than API level 9 (or absent): then the static picker at once.
+rn_fpr_reset = {
+	rn_fpr_clear = yes
+	if = { limit = { rn_capie_below_9 = yes } set_variable = { rn_fpr_mode = 2 } }
+	else = { set_variable = { rn_fpr_mode = 0 } }
+}
+
+# ROOT scope. Forgets the runtime list and the pick (closing, or a new opening).
+rn_fpr_clear = {
+	clear_variable = rn_fpr_mode
+	clear_variable = rn_fpr_all
+	clear_variable = rn_fpr_par
+	clear_variable = rn_fpr_pg
+	clear_variable = rn_fpr_pgs
+	clear_variable = rn_fpr_cn
+	clear_variable = rn_fpr_pn
+	clear_array = rn_fpr_cells
+	clear_variable = rn_fpr_sel
+	clear_array = rn_fpr_s
+	clear_variable = rn_fpr_len
+	clear_array = rn_fpr_cos
+	clear_variable = rn_fpr_cos_len
+	clear_variable = rn_fpr_ppar
+	clear_variable = rn_fpr_sel_all
+}
+
+# ROOT scope. A list click of a runtime flag picker: input temp rn_cat_act 1 This country, 2 All,
+# 3 a page arrow. With the catalog: the page. Otherwise the static picker, in the view asked for.
+rn_fpr_action = {
+	rn_cat_learn = yes
+	set_temp_variable = { rn_cv1_err = 0 }
+	if = {
+		limit = { rn_fp_is_open = yes }
+		if = {
+			limit = { rn_cat_records_ok = yes check_variable = { temp_var:capie_cat = 1 } }
+			rn_fpr_take_page = yes
+			if = { limit = { check_variable = { temp_var:rn_cat_act = 1 } } set_variable = { rn_fpr_all = 0 } }
+			if = { limit = { check_variable = { temp_var:rn_cat_act = 2 } } set_variable = { rn_fpr_all = 1 } }
+			set_variable = { rn_fpr_mode = 1 }
+		}
+		else_if = {
+			limit = { rn_cat_retry = yes }
+			set_temp_variable = { rn_cv1_err = 23 }
+		}
+		else_if = {
+			# A page arrow that CAPIE 1.7 cannot serve: it holds no list of this view (CONTRACT 21.7), for
+			# example after a save was loaded with the picker open. Back to This country or All.
+			limit = { check_variable = { temp_var:rn_cat_act = 3 } check_variable = { temp_var:capie_cap > 8 } check_variable = { temp_var:capie_catalog = 0 } }
+			rn_fpr_clear = yes
+			set_variable = { rn_fpr_mode = 0 }
+			set_temp_variable = { rn_cv1_err = 23 }
+		}
+		else = {
+			if = { limit = { check_variable = { temp_var:capie_cap > 8 } } set_temp_variable = { rn_cv1_err = 22 } }
+			rn_fpr_clear = yes
+			set_variable = { rn_fpr_mode = 2 }
+			if = {
+				limit = { check_variable = { temp_var:rn_cat_act = 2 } has_game_rule = { rule = rn_flag_pool option = RN_FLAG_POOL_ALL } }
+				rn_fp_show_list = yes
+			}
+			else = { rn_fp_show_target = yes }
+		}
+		rn_cv1_status_record = yes
+		rn_fp_touch = yes
+	}
+}
+
+# ROOT scope. A grid cell of the runtime flag picker: the records name the flag (17.3 packing).
+rn_fpr_pick = {
+	rn_cat_learn = yes
+	set_temp_variable = { rn_cv1_err = 0 }
+	if = {
+		limit = { rn_fp_is_open = yes check_variable = { rn_fpr_mode = 1 } }
+		if = {
+			limit = {
+				rn_cat_records_ok = yes
+				check_variable = { temp_var:capie_cat = 1 }
+				check_variable = { temp_var:capie_sel_fmt = 1 }
+				check_variable = { temp_var:capie_sel_len > 0 }
+				check_variable = { temp_var:capie_sel_len < 64 }
+			}
+			rn_fpr_take_page = yes
+			rn_fpr_take_sel = yes
+			set_variable = { rn_fpr_ppar = temp_var:capie_ppar }
+			clamp_variable = { var = rn_fpr_ppar min = 0 max = 1 }
+			set_variable = { rn_fpr_sel_all = rn_fpr_all }
+			set_variable = { rn_fpr_sel = 1 }
+		}
+		else = { set_temp_variable = { rn_cv1_err = 23 } }
+		rn_cv1_status_record = yes
+		rn_fp_touch = yes
+	}
+}
+
+# ROOT scope. Apply of a runtime flag picker (a plain button: the pick's records were checked when it
+# was stored). The same switches, rights, cooldown and rule as the static Apply; "All" picks need the
+# rule "every flag". Writes the stem and the cosmetic snapshot of the pick (CONTRACT 17.5).
+rn_fpr_apply = {
+	set_temp_variable = { rn_cv1_err = 0 }
+	rn_fp_switch = yes
+	rn_fp_rights = yes
+	if = {
+		limit = { check_variable = { temp_var:rn_cv1_err = 0 } NOT = { AND = { check_variable = { rn_fpr_mode = 1 } check_variable = { rn_fpr_sel = 1 } } } }
+		set_temp_variable = { rn_cv1_err = 23 }
+	}
+	if = {
+		limit = { check_variable = { temp_var:rn_cv1_err = 0 } NOT = { check_variable = { rn_capie_api > 8 } } }
+		set_temp_variable = { rn_cv1_err = 15 }
+	}
+	if = {
+		limit = { check_variable = { temp_var:rn_cv1_err = 0 } var:rn_fp_target = { rn_fp_cooldown_active = yes } }
+		set_temp_variable = { rn_cv1_err = 11 }
+	}
+	if = {
+		limit = {
+			check_variable = { temp_var:rn_cv1_err = 0 }
+			check_variable = { rn_fpr_sel_all = 1 }
+			NOT = { has_game_rule = { rule = rn_flag_pool option = RN_FLAG_POOL_ALL } }
+		}
+		set_temp_variable = { rn_cv1_err = 17 }
+	}
+	if = {
+		limit = { check_variable = { temp_var:rn_cv1_err = 0 } }
+		var:rn_fp_target = {
+			rn_country_flag_carrier_set_named = yes
+			rn_fp_cooldown_start = yes
+		}
+		rn_fp_close = yes
+	}
+	rn_cv1_status_record = yes
+}
+
+# ----------------------------------------------------------------------------- portraits
+
+# ROOT scope, when a portrait picker opens (as rn_fpr_reset).
+rn_ppr_reset = {
+	rn_ppr_clear = yes
+	if = { limit = { rn_capie_below_9 = yes } set_variable = { rn_ppr_mode = 2 } }
+	else = { set_variable = { rn_ppr_mode = 0 } }
+}
+
+# ROOT scope. Forgets the runtime list and the pick.
+rn_ppr_clear = {
+	clear_variable = rn_ppr_mode
+	clear_variable = rn_ppr_all
+	clear_variable = rn_ppr_par
+	clear_variable = rn_ppr_pg
+	clear_variable = rn_ppr_pgs
+	clear_variable = rn_ppr_cn
+	clear_variable = rn_ppr_pn
+	clear_array = rn_ppr_cells
+	clear_variable = rn_ppr_sel
+	clear_array = rn_ppr_s
+	clear_variable = rn_ppr_len
+	clear_array = rn_ppr_ss
+	clear_variable = rn_ppr_slen
+	clear_variable = rn_ppr_ppar
+	clear_variable = rn_ppr_sel_all
+}
+
+# ROOT scope. A list click of a runtime portrait picker (input temp rn_cat_act as for flags).
+rn_ppr_action = {
+	rn_cat_learn = yes
+	set_temp_variable = { rn_cv1_err = 0 }
+	if = {
+		limit = { rn_pp_is_open = yes }
+		if = {
+			limit = { rn_cat_records_ok = yes check_variable = { temp_var:capie_cat = 2 } }
+			rn_ppr_take_page = yes
+			if = { limit = { check_variable = { temp_var:rn_cat_act = 1 } } set_variable = { rn_ppr_all = 0 } }
+			if = { limit = { check_variable = { temp_var:rn_cat_act = 2 } } set_variable = { rn_ppr_all = 1 } }
+			set_variable = { rn_ppr_mode = 1 }
+		}
+		else_if = {
+			limit = { rn_cat_retry = yes }
+			set_temp_variable = { rn_cv1_err = 23 }
+		}
+		else_if = {
+			# A page arrow that CAPIE 1.7 cannot serve: it holds no list of this view (CONTRACT 21.7), for
+			# example after a save was loaded with the picker open. Back to This country or All.
+			limit = { check_variable = { temp_var:rn_cat_act = 3 } check_variable = { temp_var:capie_cap > 8 } check_variable = { temp_var:capie_catalog = 0 } }
+			rn_ppr_clear = yes
+			set_variable = { rn_ppr_mode = 0 }
+			set_temp_variable = { rn_cv1_err = 23 }
+		}
+		else = {
+			if = { limit = { check_variable = { temp_var:capie_cap > 8 } } set_temp_variable = { rn_cv1_err = 22 } }
+			rn_ppr_clear = yes
+			set_variable = { rn_ppr_mode = 2 }
+			if = {
+				limit = { check_variable = { temp_var:rn_cat_act = 2 } rn_pp_rule_all = yes }
+				rn_pp_show_list = yes
+			}
+			else = { rn_pp_show_target = yes }
+		}
+		rn_cv1_status_record = yes
+		rn_pp_touch = yes
+	}
+}
+
+# ROOT scope. A grid cell of the runtime portrait picker: the records name the sprite or the texture
+# path, and its small one (packing B, CONTRACT 18 format 2).
+rn_ppr_pick = {
+	rn_cat_learn = yes
+	set_temp_variable = { rn_cv1_err = 0 }
+	if = {
+		limit = { rn_pp_is_open = yes check_variable = { rn_ppr_mode = 1 } }
+		if = {
+			limit = {
+				rn_cat_records_ok = yes
+				check_variable = { temp_var:capie_cat = 2 }
+				check_variable = { temp_var:capie_sel_fmt = 2 }
+				check_variable = { temp_var:capie_sel_len > 0 }
+				check_variable = { temp_var:capie_sel_len < 127 }
+			}
+			rn_ppr_take_page = yes
+			rn_ppr_take_sel = yes
+			set_variable = { rn_ppr_ppar = temp_var:capie_ppar }
+			clamp_variable = { var = rn_ppr_ppar min = 0 max = 1 }
+			set_variable = { rn_ppr_sel_all = rn_ppr_all }
+			set_variable = { rn_ppr_sel = 1 }
+		}
+		else = { set_temp_variable = { rn_cv1_err = 23 } }
+		rn_cv1_status_record = yes
+		rn_pp_touch = yes
+	}
+}
+
+# ROOT scope. Apply of a runtime portrait picker: the static Apply's switches, rights (the pinned
+# leader still leads, 18), cooldown and rule ("All" picks need a rule that offers other countries'
+# portraits). Writes CONTRACT 18 format 2 on the pinned leader, then commits on the country.
+rn_ppr_apply = {
+	set_temp_variable = { rn_cv1_err = 0 }
+	rn_pp_switch = yes
+	rn_pp_rights = yes
+	if = {
+		limit = { check_variable = { temp_var:rn_cv1_err = 0 } NOT = { AND = { check_variable = { rn_ppr_mode = 1 } check_variable = { rn_ppr_sel = 1 } } } }
+		set_temp_variable = { rn_cv1_err = 23 }
+	}
+	if = {
+		limit = { check_variable = { temp_var:rn_cv1_err = 0 } NOT = { check_variable = { rn_capie_api > 8 } } }
+		set_temp_variable = { rn_cv1_err = 15 }
+	}
+	if = {
+		limit = { check_variable = { temp_var:rn_cv1_err = 0 } var:rn_pp_target = { rn_pp_cooldown_active = yes } }
+		set_temp_variable = { rn_cv1_err = 11 }
+	}
+	if = {
+		limit = { check_variable = { temp_var:rn_cv1_err = 0 } check_variable = { rn_ppr_sel_all = 1 } NOT = { rn_pp_rule_all = yes } }
+		set_temp_variable = { rn_cv1_err = 17 }
+	}
+	if = {
+		limit = { check_variable = { temp_var:rn_cv1_err = 0 } }
+		var:rn_pp_target = {
+			every_character = {
+				limit = { is_country_leader = yes is_in_array = { array = ROOT.rn_pp_char_arr value = THIS } }
+				rn_character_portrait_carrier_set_named = yes
+			}
+			rn_pp_cooldown_start = yes
+			rn_country_portrait_commit = yes
+		}
+		rn_pp_close = yes
+	}
+	rn_cv1_status_record = yes
+}

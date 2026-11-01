@@ -15,7 +15,7 @@
  RN_FP_NOTE_OVERLORD:0 "§LFlaga zwierzchnika§!"
  RN_FP_EMPTY:0 "[ROOT.RN_FP_EMPTY_TEXT]"
  RN_FP_EMPTY_GAME:0 "§LTo państwo nie ma w grze innych flag.§!"
- RN_FP_EMPTY_MOD:0 "§LLista flag jest niedostępna z tym modem.§!"
+ RN_FP_EMPTY_MOD:0 "§LLista flag jest niedostępna z tym modem. Zaktualizuj CAPIE do 1.7, aby używać flag i przywódców tego moda.§!"
  RN_FP_NAV_OWN:0 "To państwo"
  RN_FP_NAV_OWN_TT:0 "Flagi tego państwa i jego innych form państwa"
  RN_FP_NAV_ALL:0 "Wszystkie"

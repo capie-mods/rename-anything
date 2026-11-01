@@ -9,7 +9,7 @@ scripted_gui = {
 		context_type = player_context
 		parent_window_token = politics_tab
 		window_name = "capie_v1_ed__rn__flag"
-		visible = { tag = ROOT is_ai = no NOT = { has_country_flag = rn_open } NOT = { has_country_flag = rn_input } has_country_flag = rn_fp_open_own is_in_array = { array = rn_fp_target_arr value = THIS } }
+		visible = { tag = ROOT is_ai = no NOT = { has_country_flag = rn_open } NOT = { has_country_flag = rn_input } has_country_flag = rn_fp_open_own is_in_array = { array = rn_fp_target_arr value = THIS } ROOT = { check_variable = { rn_fpr_mode = 2 } } }
 		ai_enabled = { always = no }
 		dirty = rn_fp_dirty
 		effects = {
@@ -210,7 +210,7 @@ scripted_gui = {
 		context_type = selected_country_context
 		parent_window_token = selected_country_view_diplomacy
 		window_name = "capie_v1_ed__rn__subflag"
-		visible = { NOT = { tag = ROOT } rn_sub_may_edit = yes is_in_array = { array = ROOT.rn_fp_target_arr value = THIS } ROOT = { is_ai = no NOT = { has_country_flag = rn_open } NOT = { has_country_flag = rn_input } has_country_flag = rn_fp_open_sub } }
+		visible = { NOT = { tag = ROOT } rn_sub_may_edit = yes is_in_array = { array = ROOT.rn_fp_target_arr value = THIS } ROOT = { is_ai = no NOT = { has_country_flag = rn_open } NOT = { has_country_flag = rn_input } has_country_flag = rn_fp_open_sub } ROOT = { check_variable = { rn_fpr_mode = 2 } } }
 		ai_enabled = { always = no }
 		effects = {
 			capie_v1_ed__rn__subflag_apply_click = { ROOT = { rn_fp_apply = yes } }

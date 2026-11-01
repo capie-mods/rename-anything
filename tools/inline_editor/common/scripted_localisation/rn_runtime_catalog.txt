@@ -1,0 +1,14 @@
+# Runtime flag and portrait pickers (CAPIE API level 9, common/scripted_effects/rn_runtime_catalog.txt).
+# Called as [ROOT.RN_FPR_EMPTY] and [ROOT.RN_PPR_EMPTY]: the hint before the first list click, or an
+# empty list. The labels CAPIE answers are generated wrappers (rn_runtime_catalog_keys.txt).
+defined_text = {
+	name = RN_FPR_EMPTY
+	text = { trigger = { check_variable = { rn_fpr_mode = 1 } } localization_key = RN_CAT_EMPTY_FLAG }
+	text = { localization_key = RN_CAT_HINT_FLAG }
+}
+
+defined_text = {
+	name = RN_PPR_EMPTY
+	text = { trigger = { check_variable = { rn_ppr_mode = 1 } } localization_key = RN_CAT_EMPTY_PORTRAIT }
+	text = { localization_key = RN_CAT_HINT_PORTRAIT }
+}

@@ -114,6 +114,7 @@ rn_pp_open_common = {
 	set_variable = { rn_pp_letter = 1 }
 	set_variable = { rn_pp_pack = 0 }
 	rn_pp_show_target = yes
+	rn_ppr_reset = yes # the running game's list (CAPIE API level 9) or this static one: rn_runtime_catalog.txt
 }
 
 # ROOT scope. Closes either picker; safe to call when none is open.
@@ -142,6 +143,7 @@ rn_pp_close = {
 	clear_variable = rn_pp_page
 	clear_variable = rn_pp_pages
 	clear_variable = rn_pp_page_disp
+	rn_ppr_clear = yes
 	rn_pp_touch = yes
 }
 

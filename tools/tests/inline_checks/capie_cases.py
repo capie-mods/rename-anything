@@ -853,16 +853,27 @@ REJECTION_STATUS = {
 """Status line key the subject editor shows for a rejection code."""
 
 
+LEARNED_FLAG = "rn_capie_seen"
+"""Country flag of ``rn_cat_learn``: some command has told the player's CAPIE level."""
+
+
 def _without_status(persistent: dict[str, Any]) -> dict[str, Any]:
-    """Return the variables without the display-only status line.
+    """Return the variables without the display-only status line and the learned CAPIE level.
+
+    Every CAPIE command, a rejected one too, records its API level (``rn_capie_api``,
+    ``rn_cat_learn``): bookkeeping of the player's own CAPIE, not a change of a name.
 
     Args:
         persistent: Country variables.
 
     Returns:
-        A copy without ``rn_cv1_st_*``.
+        A copy without ``rn_cv1_st_*`` and ``rn_capie_api``.
     """
-    return {k: v for k, v in persistent.items() if not k.startswith("rn_cv1_st_")}
+    return {
+        k: v
+        for k, v in persistent.items()
+        if not k.startswith("rn_cv1_st_") and k != "rn_capie_api"
+    }
 
 
 def run_subject_rejections(ctx: Context) -> int:
@@ -883,7 +894,8 @@ def run_subject_rejections(ctx: Context) -> int:
         assert not vm.requests, label
         assert vm.subject_state() == subject, label
         assert _without_status(vm.persistent) == _without_status(persistent), label
-        assert (vm.arrays, vm.flags) == (arrays, flags), label
+        assert (vm.arrays, vm.flags - {LEARNED_FLAG}) == (arrays, flags - {LEARNED_FLAG}), label
+        assert LEARNED_FLAG in vm.flags, label
         assert vm.persistent["rn_cv1_st_err"] == want, label
         if want in REJECTION_STATUS:
             assert vm.localized("RN_SUB_STATUS") == ctx.chars[REJECTION_STATUS[want]], label

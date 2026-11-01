@@ -26,6 +26,27 @@ rn_country_flag_carrier_set = {
 	else = { rn_country_flag_carrier_clear = yes }
 }
 
+# A flag picked from the running game's list (CAPIE API level 9, rn_runtime_catalog.txt). Inputs on
+# ROOT (the player): rn_fpr_s + rn_fpr_len the stem as CAPIE sent it (17.3 packing; CAPIE checks it
+# again when it reads the layer), rn_fpr_cos + rn_fpr_cos_len the cosmetic tag at the pick (-1: none
+# CAPIE could pack, so no snapshot and only CAPIE's display gate applies). No catalog index is kept.
+rn_country_flag_carrier_set_named = {
+	clear_array = capie_cf_s
+	clear_array = capie_cf_cos
+	clear_variable = capie_cf_cos_len
+	for_each_loop = { array = ROOT.rn_fpr_s value = rn_cf_e add_to_array = { capie_cf_s = rn_cf_e } }
+	set_variable = { capie_cf_len = ROOT.rn_fpr_len }
+	if = {
+		limit = { NOT = { check_variable = { ROOT.rn_fpr_cos_len < 0 } } }
+		for_each_loop = { array = ROOT.rn_fpr_cos value = rn_cf_e add_to_array = { capie_cf_cos = rn_cf_e } }
+		set_variable = { capie_cf_cos_len = ROOT.rn_fpr_cos_len }
+	}
+	clear_variable = rn_cf_idx
+	clear_variable = rn_cf_cat
+	set_variable = { capie_cf_ver = 1 }
+	set_variable = { capie_cf_rev = 1 }
+}
+
 # Removes the layer; the game's flag comes back. Nothing else changes.
 rn_country_flag_carrier_clear = {
 	clear_array = capie_cf_s

@@ -113,7 +113,7 @@ guiTypes = {
 			font = "Arial12"
 			text = "RN_FP_EMPTY"
 			maxWidth = 260
-			maxHeight = 14
+			maxHeight = 42
 			fixedsize = yes
 			alwaystransparent = yes
 		}
@@ -1075,7 +1075,7 @@ guiTypes = {
 			font = "Arial12"
 			text = "RN_FP_EMPTY"
 			maxWidth = 260
-			maxHeight = 14
+			maxHeight = 42
 			fixedsize = yes
 			alwaystransparent = yes
 		}

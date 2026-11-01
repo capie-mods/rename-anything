@@ -29,6 +29,7 @@ from modgen.features import (
     portrait_picker,
     portraits,
     refresh,
+    runtime_catalog,
     states,
     switches,
     textures,
@@ -261,7 +262,7 @@ def _write_pickers(
     portrait_catalog: portraits.PortraitCatalog | None,
     natives: colours.NativeColours = colours.NO_NATIVES,
 ) -> None:
-    """Write the flag and portrait catalogs, their pickers and the colour picker.
+    """Write the flag and portrait catalogs, their pickers (static and runtime), the colour picker.
 
     Args:
         sink: Destination of the files.
@@ -283,6 +284,11 @@ def _write_pickers(
     if portrait_catalog is not None:
         files += portraits.write_files(portrait_catalog)
         files += [(rel, text, False) for rel, text in portrait_picker.write_files(portrait_catalog)]
+    if catalog is not None and portrait_catalog is not None:
+        # The runtime pickers (CAPIE API level 9) stand in for both static editors.
+        files += runtime_catalog.write_files()
+        for name, data in runtime_catalog.textures().items():
+            sink.write_bytes(f"{textures.TEXTURE_DIR}/{name}", data)
     for rel, text, bom in files:
         sink.write_text(rel, text, bom=bom)
 

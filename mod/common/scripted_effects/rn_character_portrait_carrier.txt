@@ -4,7 +4,8 @@
 # character who rules the country now; army and navy portraits stay the game's.
 #   on the character  capie_pt_s / capie_pt_len    large sprite name, packed as in 17.3
 #                     capie_pt_ss / capie_pt_slen  small sprite name (always written, 18.3)
-#                     capie_pt_ver = 1             layer set
+#                     capie_pt_ver = 1             layer set (format 2 from the runtime list,
+#                                                  CONTRACT 18.9: packing B, a sprite or a path)
 #   on the country    capie_pt_rev = 1             commit, ALWAYS last (rn_country_portrait_commit)
 # Mod bookkeeping on the character: rn_pt_idx (catalog index, for the picker's preview) and
 # rn_pt_cat (catalog fingerprint; another one means rn_pt_idx is stale). The carrier stores the
@@ -26,6 +27,26 @@ rn_character_portrait_carrier_set = {
 		set_variable = { capie_pt_ver = 1 }
 	}
 	else = { rn_character_portrait_carrier_clear = yes }
+}
+
+# Scope: the character. A portrait picked from the running game's list (CAPIE API level 9,
+# rn_runtime_catalog.txt): CONTRACT 18 format 2, packing B, a sprite name or a texture path (a name
+# with "/" is a path). Inputs on ROOT (the player): rn_ppr_s + rn_ppr_len, and rn_ppr_ss +
+# rn_ppr_slen the small one (0: not sent, the game's small portrait stays). The caller commits.
+rn_character_portrait_carrier_set_named = {
+	clear_array = capie_pt_s
+	clear_array = capie_pt_ss
+	clear_variable = capie_pt_slen
+	for_each_loop = { array = ROOT.rn_ppr_s value = rn_pt_e add_to_array = { capie_pt_s = rn_pt_e } }
+	set_variable = { capie_pt_len = ROOT.rn_ppr_len }
+	if = {
+		limit = { check_variable = { ROOT.rn_ppr_slen > 0 } }
+		for_each_loop = { array = ROOT.rn_ppr_ss value = rn_pt_e add_to_array = { capie_pt_ss = rn_pt_e } }
+		set_variable = { capie_pt_slen = ROOT.rn_ppr_slen }
+	}
+	clear_variable = rn_pt_idx
+	clear_variable = rn_pt_cat
+	set_variable = { capie_pt_ver = 2 }
 }
 
 # Scope: the character. Removes the layer; the game's portrait comes back. The caller commits.

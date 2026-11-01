@@ -4,6 +4,8 @@ defined_text = {
 	name = RN_PP_STATUS
 	text = { trigger = { ROOT = { check_variable = { rn_cv1_st_err = 21 } } } localization_key = RN_FEATURE_OFF_STATUS }
 	text = { trigger = { ROOT = { check_variable = { rn_cv1_st_err = 10 } } } localization_key = RN_IP_ERR_NO_BRIDGE }
+	text = { trigger = { ROOT = { check_variable = { rn_cv1_st_err = 22 } } } localization_key = RN_CAT_ERR_OFF }
+	text = { trigger = { ROOT = { check_variable = { rn_cv1_st_err = 23 } } } localization_key = RN_CAT_ERR_RETRY }
 	text = { trigger = { ROOT = { check_variable = { rn_cv1_st_err = 13 } } } localization_key = RN_CV1_ERR_SETUP }
 	text = { trigger = { ROOT = { check_variable = { rn_cv1_st_err = 12 } } } localization_key = RN_IP_ERR_STALE }
 	text = { trigger = { ROOT = { check_variable = { rn_cv1_st_err = 15 } } } localization_key = RN_PP_ERR_CAPIE_OLD }
@@ -25,9 +27,11 @@ defined_text = {
 }
 
 # Empty grid or country list: safe mode (another mod's world, tools/modgen/features/world.py)
-# says the list is not available; otherwise the country has nothing in the list.
+# says the list is not available (and, before CAPIE 1.7, that CAPIE 1.7 lists the mod's own);
+# otherwise the country has nothing in the list.
 defined_text = {
 	name = RN_PP_EMPTY_TEXT
+	text = { trigger = { rn_world_foreign = yes ROOT = { check_variable = { rn_capie_api > 8 } } } localization_key = RN_PP_EMPTY_MOD_CAT }
 	text = { trigger = { rn_world_foreign = yes } localization_key = RN_PP_EMPTY_MOD }
 	text = { localization_key = RN_PP_EMPTY_GAME }
 }

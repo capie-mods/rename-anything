@@ -308,7 +308,7 @@ def window(picker: Picker, letters: tuple[int, ...]) -> str:
         "\t\t# Flags of one pool (rn_fp_grid) or countries (rn_fp_rows_grid), ten per page.\n",
         gridbox("rn_fp_grid", (GRID_X, CONTENT_Y), CELL, GRID_COLUMNS, GRID_ROWS),
         gridbox("rn_fp_rows_grid", (GRID_X, CONTENT_Y), ROW, ROW_COLUMNS, ROW_ROWS),
-        text("rn_fp_empty", (GRID_X, CONTENT_Y + 32), "RN_FP_EMPTY", (GRID_W, 14)),
+        text("rn_fp_empty", (GRID_X, CONTENT_Y + 32), "RN_FP_EMPTY", (GRID_W, 42)),
         button(
             f"{picker.key}_apply",
             (APPLY_X, CONTENT_Y + 3),
@@ -469,6 +469,10 @@ def gui(letters: tuple[int, ...]) -> str:
 _ROOT_OK = "is_ai = no NOT = { has_country_flag = rn_open } NOT = { has_country_flag = rn_input }"
 """Player state every picker click needs (no legacy window, no keyboard)."""
 
+STATIC_CHOSEN = "ROOT = { check_variable = { rn_fpr_mode = 2 } }"
+"""The static picker is shown (``rn_fpr_mode`` 2); otherwise the runtime window of
+:mod:`modgen.features.runtime_catalog` stands in its place (CAPIE API level 9)."""
+
 
 def _visible(picker: Picker) -> str:
     """Return the window's visible trigger.
@@ -619,7 +623,7 @@ def scripted_gui(picker: Picker, letters: tuple[int, ...]) -> str:
         f"\t\tcontext_type = {picker.context}\n",
         f"\t\tparent_window_token = {picker.parent}\n",
         f'\t\twindow_name = "{picker.key}"\n',
-        f"\t\tvisible = {{ {_visible(picker)} }}\n",
+        f"\t\tvisible = {{ {_visible(picker)} {STATIC_CHOSEN} }}\n",
         "\t\tai_enabled = { always = no }\n",
         dirty,
         "\t\teffects = {\n",

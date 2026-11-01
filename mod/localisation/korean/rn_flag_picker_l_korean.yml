@@ -15,7 +15,7 @@
  RN_FP_NOTE_OVERLORD:0 "§LOverlord's flag§!"
  RN_FP_EMPTY:0 "[ROOT.RN_FP_EMPTY_TEXT]"
  RN_FP_EMPTY_GAME:0 "§LThis country has no other flags in the game.§!"
- RN_FP_EMPTY_MOD:0 "§LThe flag list is not available with this mod.§!"
+ RN_FP_EMPTY_MOD:0 "§LThe flag list is not available with this mod. Update CAPIE to 1.7 to use this mod's flags and leaders.§!"
  RN_FP_NAV_OWN:0 "This country"
  RN_FP_NAV_OWN_TT:0 "Flags of this country and its other forms of state"
  RN_FP_NAV_ALL:0 "All"

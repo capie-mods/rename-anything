@@ -153,6 +153,10 @@ SUBJECTS_ON = "NOT = { rn_feature_subjects_off = yes }"
 _ROOT_OK = "is_ai = no NOT = { has_country_flag = rn_open } NOT = { has_country_flag = rn_input }"
 """Player state every picker click needs."""
 
+STATIC_CHOSEN = "ROOT = { check_variable = { rn_ppr_mode = 2 } }"
+"""The static picker is shown (``rn_ppr_mode`` 2); otherwise the runtime window of
+:mod:`modgen.features.runtime_catalog` stands in its place (CAPIE API level 9)."""
+
 
 class Picker(NamedTuple):
     """One of the two portrait editors."""
@@ -365,7 +369,7 @@ def window(picker: Picker, lay: Layout) -> str:
         "\t\t# Portraits of one pool (rn_pp_grid) or countries (rn_pp_rows_grid).\n",
         gridbox("rn_pp_grid", (GRID_X, CONTENT_Y), CELL, GRID_COLUMNS, GRID_ROWS),
         gridbox("rn_pp_rows_grid", (GRID_X, CONTENT_Y), ROW, ROW_COLUMNS, ROW_ROWS),
-        text("rn_pp_empty", (GRID_X, CONTENT_Y + 60), "RN_PP_EMPTY", (CELL[0] * GRID_COLUMNS, 28)),
+        text("rn_pp_empty", (GRID_X, CONTENT_Y + 60), "RN_PP_EMPTY", (CELL[0] * GRID_COLUMNS, 56)),
         button(
             f"{picker.key}_apply",
             (w - 50, CONTENT_Y + 3),
@@ -695,7 +699,7 @@ def scripted_gui(picker: Picker, lay: Layout) -> str:
         f"\t\tcontext_type = {picker.context}\n",
         f"\t\tparent_window_token = {picker.parent}\n",
         f'\t\twindow_name = "{picker.key}"\n',
-        f"\t\tvisible = {{ {_visible(picker)} }}\n",
+        f"\t\tvisible = {{ {_visible(picker)} {STATIC_CHOSEN} }}\n",
         "\t\tai_enabled = { always = no }\n",
         "\t\tdirty = rn_pp_dirty\n" if picker is OWN else "",
         "\t\teffects = {\n",

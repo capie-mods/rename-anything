@@ -20,6 +20,8 @@
 rn_cv1_header = {
 	set_temp_variable = { rn_cv1_err = 0 }
 	set_temp_variable = { rn_cv1_field = 0 }
+	# The CAPIE API level of this command (rn_runtime_catalog.txt: runtime lists from level 9 on).
+	rn_cat_learn = yes
 	# Host identity for the rn_edit_rights rule: CAPIE marks the session host's commands with
 	# capie_host = 1 (proposed record; CAPIE strips incoming capie_* records, so script cannot forge it).
 	# Host rights hold only for this Apply's record: set it or clear it every time, never keep a stale

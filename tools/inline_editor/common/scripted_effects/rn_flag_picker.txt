@@ -99,6 +99,7 @@ rn_fp_open_common = {
 	set_variable = { rn_fp_sel = rn_fp_init }
 	set_variable = { rn_fp_letter = 1 }
 	rn_fp_show_target = yes
+	rn_fpr_reset = yes # the running game's list (CAPIE API level 9) or this static one: rn_runtime_catalog.txt
 }
 
 # ROOT scope. Closes either picker; safe to call when none is open.
@@ -126,6 +127,7 @@ rn_fp_close = {
 	clear_variable = rn_fp_page
 	clear_variable = rn_fp_pages
 	clear_variable = rn_fp_page_disp
+	rn_fpr_clear = yes
 	rn_fp_touch = yes
 }
 

@@ -25,7 +25,7 @@
  RN_PP_NOTE_NONE:0 "§LObecny portret jest z gry. Wybierz inny po prawej.§!"
  RN_PP_EMPTY:0 "[ROOT.RN_PP_EMPTY_TEXT]"
  RN_PP_EMPTY_GAME:0 "§LTo państwo nie ma portretów tego rodzaju w tej kolekcji.§!"
- RN_PP_EMPTY_MOD:0 "§LLista portretów jest niedostępna z tym modem.§!"
+ RN_PP_EMPTY_MOD:0 "§LLista portretów jest niedostępna z tym modem. Zaktualizuj CAPIE do 1.7, aby używać flag i przywódców tego moda.§!"
  RN_PP_LEADERS:0 "Przywódcy"
  RN_PP_LEADERS_TT:0 "Portrety przywódców państw"
  RN_PP_GENERALS:0 "Generałowie"
