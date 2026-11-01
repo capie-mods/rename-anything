@@ -34,6 +34,10 @@ What it checks:
 * Map colour (CAPIE API level 8). ``colour_cases`` runs Apply, Restore, the cooldown, the
   API level gate, the colour rule, the subject options, the colour code entry and the
   carrier's CONTRACT 19.5 statement order.
+* Runtime catalogs (CAPIE API level 9). ``catalog_cases`` plays CAPIE's records for the
+  flag and portrait lists and the Cities click: paging, the fallback to the static picker, a
+  pick that stores the item's name, Apply to the layer (CONTRACT 17.5 and 18 format 2) under
+  the same rules, and the Cities rows; a few mutated effects must fail them.
 * Safe mode (another mod's world). ``world_cases`` checks that no tag-keyed block loads
   outside a ``meta_effect``, that every generated table calls the world check, and runs the
   check and the guarded tables (Cities, flags, portraits, colours, character portraits) in
@@ -85,6 +89,7 @@ from inline_checks.capie_cases import (  # noqa: E402
     run_subject_apply,
     run_subject_rejections,
 )
+from inline_checks.catalog_cases import run_catalog_cases  # noqa: E402
 from inline_checks.colour_cases import run_colour_cases  # noqa: E402
 from inline_checks.constants import MOD  # noqa: E402
 from inline_checks.flag_cases import (  # noqa: E402
@@ -169,6 +174,7 @@ def main() -> int:
         **run_portrait_cases(),
         **run_colour_cases(),
         **run_world_cases(),
+        **run_catalog_cases(),
         "keyboard_refresh_cases": run_keyboard_refresh(
             ctx,
             models_of(MOD / "common" / "scripted_guis", "rename_anything_*.txt")["rn_input_gui"],

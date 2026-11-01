@@ -259,6 +259,9 @@ class Nation:
     region: int = 0
     """For the VM's state scope: the strategic region of the state."""
 
+    owner: str = ""
+    """For a state scope (the runtime Cities cases): the owner's tag (``is_owned_by``)."""
+
 
 @dataclass(frozen=True)
 class Ref:
@@ -556,6 +559,7 @@ class FlagVM:
             "state": lambda: here.state_id == int(value),
             "region": lambda: here.region == int(value),
             "always": lambda: value == "yes",
+            "is_owned_by": lambda: here.owner == (self.scope_of(value) or value),
             "has_game_rule": lambda: (
                 self.rules.get(get(value, "rule"), get(value, "rule").upper() + "_ON")
                 == get(value, "option")
