@@ -25709,6 +25709,8 @@ defined_text = {
 }
 defined_text = {
 	name = RN_VpName_0
+	text = { trigger = { check_variable = { rn_vp_rt = 1 } } localization_key = CAPIE_V1_T__RNCT__VP__0 }
+	text = { trigger = { check_variable = { rn_vp_rt = 2 } } localization_key = CAPIE_V1_T__RNCT__ST__0 }
 	text = { trigger = { check_variable = { rn_sel_state_id < 64 } } localization_key = RN_VPB_0_0 }
 	text = { trigger = { check_variable = { rn_sel_state_id < 128 } } localization_key = RN_VPB_0_1 }
 	text = { trigger = { check_variable = { rn_sel_state_id < 192 } } localization_key = RN_VPB_0_2 }
@@ -26753,6 +26755,8 @@ defined_text = {
 }
 defined_text = {
 	name = RN_VpName_1
+	text = { trigger = { check_variable = { rn_vp_rt = 1 } } localization_key = CAPIE_V1_T__RNCT__VP__1 }
+	text = { trigger = { check_variable = { rn_vp_rt = 2 } } localization_key = CAPIE_V1_T__RNCT__ST__1 }
 	text = { trigger = { check_variable = { rn_sel_state_id < 64 } } localization_key = RN_VPB_1_0 }
 	text = { trigger = { check_variable = { rn_sel_state_id < 128 } } localization_key = RN_VPB_1_1 }
 	text = { trigger = { check_variable = { rn_sel_state_id < 192 } } localization_key = RN_VPB_1_2 }
@@ -27214,6 +27218,8 @@ defined_text = {
 }
 defined_text = {
 	name = RN_VpName_2
+	text = { trigger = { check_variable = { rn_vp_rt = 1 } } localization_key = CAPIE_V1_T__RNCT__VP__2 }
+	text = { trigger = { check_variable = { rn_vp_rt = 2 } } localization_key = CAPIE_V1_T__RNCT__ST__2 }
 	text = { trigger = { check_variable = { rn_sel_state_id < 64 } } localization_key = RN_VPB_2_0 }
 	text = { trigger = { check_variable = { rn_sel_state_id < 128 } } localization_key = RN_VPB_2_1 }
 	text = { trigger = { check_variable = { rn_sel_state_id < 192 } } localization_key = RN_VPB_2_2 }
@@ -27439,6 +27445,8 @@ defined_text = {
 }
 defined_text = {
 	name = RN_VpName_3
+	text = { trigger = { check_variable = { rn_vp_rt = 1 } } localization_key = CAPIE_V1_T__RNCT__VP__3 }
+	text = { trigger = { check_variable = { rn_vp_rt = 2 } } localization_key = CAPIE_V1_T__RNCT__ST__3 }
 	text = { trigger = { check_variable = { rn_sel_state_id < 64 } } localization_key = RN_VPB_3_0 }
 	text = { trigger = { check_variable = { rn_sel_state_id < 128 } } localization_key = RN_VPB_3_1 }
 	text = { trigger = { check_variable = { rn_sel_state_id < 192 } } localization_key = RN_VPB_3_2 }
@@ -27537,6 +27545,8 @@ defined_text = {
 }
 defined_text = {
 	name = RN_VpName_4
+	text = { trigger = { check_variable = { rn_vp_rt = 1 } } localization_key = CAPIE_V1_T__RNCT__VP__4 }
+	text = { trigger = { check_variable = { rn_vp_rt = 2 } } localization_key = CAPIE_V1_T__RNCT__ST__4 }
 	text = { trigger = { check_variable = { rn_sel_state_id < 128 } } localization_key = RN_VPB_4_1 }
 	text = { trigger = { check_variable = { rn_sel_state_id < 256 } } localization_key = RN_VPB_4_3 }
 	text = { trigger = { check_variable = { rn_sel_state_id < 320 } } localization_key = RN_VPB_4_4 }
@@ -27774,28 +27784,38 @@ defined_text = {
 }
 defined_text = {
 	name = RN_VpRow_0
+	text = { trigger = { check_variable = { rn_vp_rt > 0 } check_variable = { rn_vpc_0_len > 0 } } localization_key = RN_VPROW_RT_0 }
 	text = { trigger = { check_variable = { rn_vpc_0_len > 0 } } localization_key = RN_VPROW_NOW_0 }
 	text = { localization_key = RN_TPROV_0 }
 }
 defined_text = {
 	name = RN_VpRow_1
+	text = { trigger = { check_variable = { rn_vp_rt > 0 } check_variable = { rn_vpc_1_len > 0 } } localization_key = RN_VPROW_RT_1 }
 	text = { trigger = { check_variable = { rn_vpc_1_len > 0 } } localization_key = RN_VPROW_NOW_1 }
 	text = { localization_key = RN_TPROV_1 }
 }
 defined_text = {
 	name = RN_VpRow_2
+	text = { trigger = { check_variable = { rn_vp_rt > 0 } check_variable = { rn_vpc_2_len > 0 } } localization_key = RN_VPROW_RT_2 }
 	text = { trigger = { check_variable = { rn_vpc_2_len > 0 } } localization_key = RN_VPROW_NOW_2 }
 	text = { localization_key = RN_TPROV_2 }
 }
 defined_text = {
 	name = RN_VpRow_3
+	text = { trigger = { check_variable = { rn_vp_rt > 0 } check_variable = { rn_vpc_3_len > 0 } } localization_key = RN_VPROW_RT_3 }
 	text = { trigger = { check_variable = { rn_vpc_3_len > 0 } } localization_key = RN_VPROW_NOW_3 }
 	text = { localization_key = RN_TPROV_3 }
 }
 defined_text = {
 	name = RN_VpRow_4
+	text = { trigger = { check_variable = { rn_vp_rt > 0 } check_variable = { rn_vpc_4_len > 0 } } localization_key = RN_VPROW_RT_4 }
 	text = { trigger = { check_variable = { rn_vpc_4_len > 0 } } localization_key = RN_VPROW_NOW_4 }
 	text = { localization_key = RN_TPROV_4 }
+}
+defined_text = {
+	name = RN_CITIES_NA_TEXT
+	text = { trigger = { check_variable = { rn_capie_api > 8 } } localization_key = RN_CITIES_NA_RT }
+	text = { localization_key = RN_CITIES_NA_MOD }
 }
 
 # Rename cooldown tooltips (country variables rn_cd_state_until / rn_cd_vp_until).

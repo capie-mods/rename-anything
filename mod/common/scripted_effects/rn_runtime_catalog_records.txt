@@ -200,3 +200,34 @@ rn_ppr_take_sel = {
 		if = { limit = { check_variable = { temp_var:capie_sml_len > 123 } } add_to_array = { rn_ppr_ss = temp_var:capie_sml_41 } }
 	}
 }
+
+# ROOT scope (the player). A vp click (spec 5.3): the state id replaces the generated
+# state table, and the first VP provinces (highest value first) fill the Cities rows.
+# The tab shows 5 rows, as for the base game; rn_vp_rt_n keeps CAPIE's count.
+rn_vp_take = {
+	set_variable = { rn_sel_state_id = temp_var:capie_st }
+	set_variable = { rn_vp_rt_n = temp_var:capie_cn }
+	set_variable = { rn_vp_cnt = temp_var:capie_cn }
+	clamp_variable = { var = rn_vp_cnt min = 0 max = 5 }
+	set_variable = { rn_vp_0 = 0 }
+	if = { limit = { check_variable = { rn_vp_cnt > 0 } } set_variable = { rn_vp_0 = temp_var:capie_vp_0 } }
+	set_variable = { rn_vp_1 = 0 }
+	if = { limit = { check_variable = { rn_vp_cnt > 1 } } set_variable = { rn_vp_1 = temp_var:capie_vp_1 } }
+	set_variable = { rn_vp_2 = 0 }
+	if = { limit = { check_variable = { rn_vp_cnt > 2 } } set_variable = { rn_vp_2 = temp_var:capie_vp_2 } }
+	set_variable = { rn_vp_3 = 0 }
+	if = { limit = { check_variable = { rn_vp_cnt > 3 } } set_variable = { rn_vp_3 = temp_var:capie_vp_3 } }
+	set_variable = { rn_vp_4 = 0 }
+	if = { limit = { check_variable = { rn_vp_cnt > 4 } } set_variable = { rn_vp_4 = temp_var:capie_vp_4 } }
+	# Names applied in this list show from here on (rn_vp_store_name).
+	clear_array = rn_vpc_0
+	set_variable = { rn_vpc_0_len = 0 }
+	clear_array = rn_vpc_1
+	set_variable = { rn_vpc_1_len = 0 }
+	clear_array = rn_vpc_2
+	set_variable = { rn_vpc_2_len = 0 }
+	clear_array = rn_vpc_3
+	set_variable = { rn_vpc_3_len = 0 }
+	clear_array = rn_vpc_4
+	set_variable = { rn_vpc_4_len = 0 }
+}

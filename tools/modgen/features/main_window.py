@@ -92,6 +92,10 @@ class TabSpec:
     extra_lists: tuple[DynamicList, ...] = ()
     """Further dynamic lists of the tab (e.g. a grid drawn over the rows)."""
 
+    model: str = ""
+    """Scripted GUI key when it is not ``rn_main_<name>_gui`` (a CAPIE catalog view, whose key
+    CAPIE parses; the window keeps its name)."""
+
 
 def _header_effects(tabs: list[TabSpec]) -> str:
     """Return the close and tab-switch click effects every tab GUI shares.
@@ -136,7 +140,7 @@ def scripted_guis(tabs: list[TabSpec]) -> str:
     dirty = refresh.dirty_line()
     out = []
     for tab in tabs:
-        out.append(f"""	rn_main_{tab.name}_gui = {{
+        out.append(f"""	{tab.model or f"rn_main_{tab.name}_gui"} = {{
 		context_type = player_context
 		window_name = "rn_main_{tab.name}_window"
 		visible = {{

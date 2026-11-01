@@ -8,6 +8,7 @@ from typing import Any
 from inline_checks.constants import MOD, REPO, SOURCE
 from inline_checks.tree import declarations, get, legacy, models_of, then, walk
 from modgen.common import LANGS
+from modgen.features.catalog_views import CITY_PANEL
 from modgen.features.cooldown import COOLDOWN_DAYS
 from modgen.features.inline_editor import gen_inline_editor
 from modgen.ui_strings import UI
@@ -38,9 +39,11 @@ def check_generated_mod() -> None:
     days = str(COOLDOWN_DAYS)
     inline_effects = declarations(MOD / "common" / "scripted_effects", "rn_inline_*.txt")
     # Default branch of the rename cooldown rule = COOLDOWN_DAYS; the legacy cooldown reads the same length.
-    assert ("else", "=", [("set_temp_variable", "=", [("rn_ip_cd_days", "=", days)])]) in inline_effects[
-        "rn_ip_cooldown_days"
-    ]
+    assert (
+        "else",
+        "=",
+        [("set_temp_variable", "=", [("rn_ip_cd_days", "=", days)])],
+    ) in inline_effects["rn_ip_cooldown_days"]
     assert legacy("common/scripted_effects")["rn_cd_days"] == [
         ("rn_ip_cooldown_days", "=", "yes"),
         ("set_temp_variable", "=", [("rn_cd_days", "=", "temp_var:rn_ip_cd_days")]),
@@ -57,7 +60,8 @@ def check_legacy_editor() -> None:
     gui = (MOD / "interface" / "rename_anything.gui").read_text(encoding="utf-8-sig")
     assert "rn_entry" not in sg
     assert "rn_entry" not in gui
-    assert "rn_sv_cities_click" in sg
+    # The state view's Cities button is a CAPIE vp action (API level 9) that works without CAPIE.
+    assert f"{CITY_PANEL.action('vp')}_click" in sg
     models = models_of(MOD / "common" / "scripted_guis", "rename_anything_*.txt")
     effects = legacy("common/scripted_effects")
     country = models["rn_main_country_gui"]

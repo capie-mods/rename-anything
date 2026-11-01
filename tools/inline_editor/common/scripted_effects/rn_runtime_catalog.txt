@@ -1,7 +1,7 @@
 # Runtime catalogs (CAPIE API level 9, CAPIE 1.7; CONTRACT section 21 and the section 18 amendment,
 # CAPIE docs/contributing/api9-runtime-catalogs-spec.md section 11). The flag and portrait pickers and
 # the Cities tab list what the running game has, whatever mods are loaded. The windows and the record
-# copies (rn_fpr_take_*, rn_ppr_take_*) are generated (tools/modgen/features/runtime_catalog.py).
+# copies (rn_fpr_take_*, rn_ppr_take_*, rn_vp_take) are generated (tools/modgen/features/runtime_catalog.py).
 #
 # A list click is a CAPIE catalog action: its command carries the records of spec 5.3 (capie_cap,
 # capie_catalog, capie_cat, the page, and for a pick the item's NAME). Every client runs the command
@@ -19,6 +19,8 @@
 #                                      the picked flag: stem, cosmetic snapshot (-1 none), preview set,
 #                                      picked from the "All" list
 #   rn_ppr_*                           the same for portraits; rn_ppr_ss + rn_ppr_slen the small one
+#   rn_vp_rt                           Cities rows from a vp click: 1 the state view, 2 the States tab;
+#                                      0 the generated table
 # Errors (temp rn_cv1_err, besides the pickers' own): 22 CAPIE 1.7 cannot list the running game's
 # items now (the static picker is shown), 23 the list changed before the click arrived, or nothing is
 # picked (click again).
@@ -296,4 +298,33 @@ rn_ppr_apply = {
 		rn_pp_close = yes
 	}
 	rn_cv1_status_record = yes
+}
+
+# ----------------------------------------------------------------------------- cities
+
+# State scope: the state whose Cities button was clicked; ROOT is the player. Input temp rn_vp_src:
+# 1 the panel of the game's state view (capie_v1_cat__rnct__vp), 2 the States tab
+# (capie_v1_cat__rnct__st). With the vp records the state's VPs come from the running game (its id,
+# provinces and shown names); otherwise the generated table, as before.
+rn_vp_rt_load = {
+	ROOT = { rn_cat_learn = yes }
+	if = {
+		limit = { is_owned_by = ROOT NOT = { rn_feature_states_off = yes } }
+		ROOT = {
+			set_variable = { rn_sel_state = PREV }
+			set_variable = { rn_vp_rt = 0 }
+			if = {
+				limit = { rn_cat_records_ok = yes check_variable = { temp_var:capie_cat = 3 } check_variable = { temp_var:capie_st > 0 } }
+				rn_vp_take = yes
+				set_variable = { rn_vp_rt = temp_var:rn_vp_src }
+			}
+			if = {
+				limit = { check_variable = { temp_var:rn_vp_src = 1 } }
+				set_country_flag = rn_open
+				clr_country_flag = rn_input
+			}
+			set_temp_variable = { rn_newtab = 4 }
+			rn_set_tab = yes
+		}
+	}
 }

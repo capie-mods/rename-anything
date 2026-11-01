@@ -1098,57 +1098,99 @@ rn_load_selected_state = {
 # custom province name). STATE scope; ROOT.rn_tslot is the slot and ROOT.rn_buf
 # holds the applied codes.
 rn_vp_store_name = {
-	if = { limit = { check_variable = { ROOT.rn_tslot = 0 } }
-		clear_array = rn_vpn_0
-		for_each_loop = { array = ROOT.rn_buf value = rn_v add_to_array = { rn_vpn_0 = rn_v } }
-		set_variable = { rn_vpn_0_len = ROOT.rn_len }
+	if = { limit = { check_variable = { ROOT.rn_vp_rt > 0 } }
+		if = { limit = { check_variable = { ROOT.rn_tslot = 0 } } ROOT = {
+			clear_array = rn_vpc_0
+			for_each_loop = { array = rn_buf value = rn_v add_to_array = { rn_vpc_0 = rn_v } }
+			set_variable = { rn_vpc_0_len = rn_len }
+		} }
+		if = { limit = { check_variable = { ROOT.rn_tslot = 1 } } ROOT = {
+			clear_array = rn_vpc_1
+			for_each_loop = { array = rn_buf value = rn_v add_to_array = { rn_vpc_1 = rn_v } }
+			set_variable = { rn_vpc_1_len = rn_len }
+		} }
+		if = { limit = { check_variable = { ROOT.rn_tslot = 2 } } ROOT = {
+			clear_array = rn_vpc_2
+			for_each_loop = { array = rn_buf value = rn_v add_to_array = { rn_vpc_2 = rn_v } }
+			set_variable = { rn_vpc_2_len = rn_len }
+		} }
+		if = { limit = { check_variable = { ROOT.rn_tslot = 3 } } ROOT = {
+			clear_array = rn_vpc_3
+			for_each_loop = { array = rn_buf value = rn_v add_to_array = { rn_vpc_3 = rn_v } }
+			set_variable = { rn_vpc_3_len = rn_len }
+		} }
+		if = { limit = { check_variable = { ROOT.rn_tslot = 4 } } ROOT = {
+			clear_array = rn_vpc_4
+			for_each_loop = { array = rn_buf value = rn_v add_to_array = { rn_vpc_4 = rn_v } }
+			set_variable = { rn_vpc_4_len = rn_len }
+		} }
 	}
-	if = { limit = { check_variable = { ROOT.rn_tslot = 1 } }
-		clear_array = rn_vpn_1
-		for_each_loop = { array = ROOT.rn_buf value = rn_v add_to_array = { rn_vpn_1 = rn_v } }
-		set_variable = { rn_vpn_1_len = ROOT.rn_len }
-	}
-	if = { limit = { check_variable = { ROOT.rn_tslot = 2 } }
-		clear_array = rn_vpn_2
-		for_each_loop = { array = ROOT.rn_buf value = rn_v add_to_array = { rn_vpn_2 = rn_v } }
-		set_variable = { rn_vpn_2_len = ROOT.rn_len }
-	}
-	if = { limit = { check_variable = { ROOT.rn_tslot = 3 } }
-		clear_array = rn_vpn_3
-		for_each_loop = { array = ROOT.rn_buf value = rn_v add_to_array = { rn_vpn_3 = rn_v } }
-		set_variable = { rn_vpn_3_len = ROOT.rn_len }
-	}
-	if = { limit = { check_variable = { ROOT.rn_tslot = 4 } }
-		clear_array = rn_vpn_4
-		for_each_loop = { array = ROOT.rn_buf value = rn_v add_to_array = { rn_vpn_4 = rn_v } }
-		set_variable = { rn_vpn_4_len = ROOT.rn_len }
+	else = {
+		if = { limit = { check_variable = { ROOT.rn_tslot = 0 } }
+			clear_array = rn_vpn_0
+			for_each_loop = { array = ROOT.rn_buf value = rn_v add_to_array = { rn_vpn_0 = rn_v } }
+			set_variable = { rn_vpn_0_len = ROOT.rn_len }
+		}
+		if = { limit = { check_variable = { ROOT.rn_tslot = 1 } }
+			clear_array = rn_vpn_1
+			for_each_loop = { array = ROOT.rn_buf value = rn_v add_to_array = { rn_vpn_1 = rn_v } }
+			set_variable = { rn_vpn_1_len = ROOT.rn_len }
+		}
+		if = { limit = { check_variable = { ROOT.rn_tslot = 2 } }
+			clear_array = rn_vpn_2
+			for_each_loop = { array = ROOT.rn_buf value = rn_v add_to_array = { rn_vpn_2 = rn_v } }
+			set_variable = { rn_vpn_2_len = ROOT.rn_len }
+		}
+		if = { limit = { check_variable = { ROOT.rn_tslot = 3 } }
+			clear_array = rn_vpn_3
+			for_each_loop = { array = ROOT.rn_buf value = rn_v add_to_array = { rn_vpn_3 = rn_v } }
+			set_variable = { rn_vpn_3_len = ROOT.rn_len }
+		}
+		if = { limit = { check_variable = { ROOT.rn_tslot = 4 } }
+			clear_array = rn_vpn_4
+			for_each_loop = { array = ROOT.rn_buf value = rn_v add_to_array = { rn_vpn_4 = rn_v } }
+			set_variable = { rn_vpn_4_len = ROOT.rn_len }
+		}
 	}
 }
 # Reset of a city name: forget the stored codes of slot ROOT.rn_tslot.
 rn_vp_forget_name = {
-	if = { limit = { check_variable = { ROOT.rn_tslot = 0 } } clear_array = rn_vpn_0 clear_variable = rn_vpn_0_len }
-	if = { limit = { check_variable = { ROOT.rn_tslot = 1 } } clear_array = rn_vpn_1 clear_variable = rn_vpn_1_len }
-	if = { limit = { check_variable = { ROOT.rn_tslot = 2 } } clear_array = rn_vpn_2 clear_variable = rn_vpn_2_len }
-	if = { limit = { check_variable = { ROOT.rn_tslot = 3 } } clear_array = rn_vpn_3 clear_variable = rn_vpn_3_len }
-	if = { limit = { check_variable = { ROOT.rn_tslot = 4 } } clear_array = rn_vpn_4 clear_variable = rn_vpn_4_len }
+	if = { limit = { check_variable = { ROOT.rn_vp_rt > 0 } }
+		if = { limit = { check_variable = { ROOT.rn_tslot = 0 } } ROOT = { clear_array = rn_vpc_0 set_variable = { rn_vpc_0_len = 0 } } }
+		if = { limit = { check_variable = { ROOT.rn_tslot = 1 } } ROOT = { clear_array = rn_vpc_1 set_variable = { rn_vpc_1_len = 0 } } }
+		if = { limit = { check_variable = { ROOT.rn_tslot = 2 } } ROOT = { clear_array = rn_vpc_2 set_variable = { rn_vpc_2_len = 0 } } }
+		if = { limit = { check_variable = { ROOT.rn_tslot = 3 } } ROOT = { clear_array = rn_vpc_3 set_variable = { rn_vpc_3_len = 0 } } }
+		if = { limit = { check_variable = { ROOT.rn_tslot = 4 } } ROOT = { clear_array = rn_vpc_4 set_variable = { rn_vpc_4_len = 0 } } }
+	}
+	else = {
+		if = { limit = { check_variable = { ROOT.rn_tslot = 0 } } clear_array = rn_vpn_0 clear_variable = rn_vpn_0_len }
+		if = { limit = { check_variable = { ROOT.rn_tslot = 1 } } clear_array = rn_vpn_1 clear_variable = rn_vpn_1_len }
+		if = { limit = { check_variable = { ROOT.rn_tslot = 2 } } clear_array = rn_vpn_2 clear_variable = rn_vpn_2_len }
+		if = { limit = { check_variable = { ROOT.rn_tslot = 3 } } clear_array = rn_vpn_3 clear_variable = rn_vpn_3_len }
+		if = { limit = { check_variable = { ROOT.rn_tslot = 4 } } clear_array = rn_vpn_4 clear_variable = rn_vpn_4_len }
+	}
 }
-# Copy this state's stored names to ROOT for the Cities rows.
+# Copy this state's stored names to ROOT for the Cities rows (not for a list
+# from the running game, whose rows keep the names applied there).
 rn_vp_names_to_root = {
-	ROOT = { clear_array = rn_vpc_0 set_variable = { rn_vpc_0_len = 0 } }
-	for_each_loop = { array = rn_vpn_0 value = rn_v add_to_array = { array = ROOT.rn_vpc_0 value = rn_v } }
-	if = { limit = { has_variable = rn_vpn_0_len } ROOT = { set_variable = { rn_vpc_0_len = PREV.rn_vpn_0_len } } }
-	ROOT = { clear_array = rn_vpc_1 set_variable = { rn_vpc_1_len = 0 } }
-	for_each_loop = { array = rn_vpn_1 value = rn_v add_to_array = { array = ROOT.rn_vpc_1 value = rn_v } }
-	if = { limit = { has_variable = rn_vpn_1_len } ROOT = { set_variable = { rn_vpc_1_len = PREV.rn_vpn_1_len } } }
-	ROOT = { clear_array = rn_vpc_2 set_variable = { rn_vpc_2_len = 0 } }
-	for_each_loop = { array = rn_vpn_2 value = rn_v add_to_array = { array = ROOT.rn_vpc_2 value = rn_v } }
-	if = { limit = { has_variable = rn_vpn_2_len } ROOT = { set_variable = { rn_vpc_2_len = PREV.rn_vpn_2_len } } }
-	ROOT = { clear_array = rn_vpc_3 set_variable = { rn_vpc_3_len = 0 } }
-	for_each_loop = { array = rn_vpn_3 value = rn_v add_to_array = { array = ROOT.rn_vpc_3 value = rn_v } }
-	if = { limit = { has_variable = rn_vpn_3_len } ROOT = { set_variable = { rn_vpc_3_len = PREV.rn_vpn_3_len } } }
-	ROOT = { clear_array = rn_vpc_4 set_variable = { rn_vpc_4_len = 0 } }
-	for_each_loop = { array = rn_vpn_4 value = rn_v add_to_array = { array = ROOT.rn_vpc_4 value = rn_v } }
-	if = { limit = { has_variable = rn_vpn_4_len } ROOT = { set_variable = { rn_vpc_4_len = PREV.rn_vpn_4_len } } }
+	if = { limit = { check_variable = { ROOT.rn_vp_rt > 0 } } }
+	else = {
+		ROOT = { clear_array = rn_vpc_0 set_variable = { rn_vpc_0_len = 0 } }
+		for_each_loop = { array = rn_vpn_0 value = rn_v add_to_array = { array = ROOT.rn_vpc_0 value = rn_v } }
+		if = { limit = { has_variable = rn_vpn_0_len } ROOT = { set_variable = { rn_vpc_0_len = PREV.rn_vpn_0_len } } }
+		ROOT = { clear_array = rn_vpc_1 set_variable = { rn_vpc_1_len = 0 } }
+		for_each_loop = { array = rn_vpn_1 value = rn_v add_to_array = { array = ROOT.rn_vpc_1 value = rn_v } }
+		if = { limit = { has_variable = rn_vpn_1_len } ROOT = { set_variable = { rn_vpc_1_len = PREV.rn_vpn_1_len } } }
+		ROOT = { clear_array = rn_vpc_2 set_variable = { rn_vpc_2_len = 0 } }
+		for_each_loop = { array = rn_vpn_2 value = rn_v add_to_array = { array = ROOT.rn_vpc_2 value = rn_v } }
+		if = { limit = { has_variable = rn_vpn_2_len } ROOT = { set_variable = { rn_vpc_2_len = PREV.rn_vpn_2_len } } }
+		ROOT = { clear_array = rn_vpc_3 set_variable = { rn_vpc_3_len = 0 } }
+		for_each_loop = { array = rn_vpn_3 value = rn_v add_to_array = { array = ROOT.rn_vpc_3 value = rn_v } }
+		if = { limit = { has_variable = rn_vpn_3_len } ROOT = { set_variable = { rn_vpc_3_len = PREV.rn_vpn_3_len } } }
+		ROOT = { clear_array = rn_vpc_4 set_variable = { rn_vpc_4_len = 0 } }
+		for_each_loop = { array = rn_vpn_4 value = rn_v add_to_array = { array = ROOT.rn_vpc_4 value = rn_v } }
+		if = { limit = { has_variable = rn_vpn_4_len } ROOT = { set_variable = { rn_vpc_4_len = PREV.rn_vpn_4_len } } }
+	}
 }
 
 # Apply the input buffer to the current target. meta_effect turns the scripted loc into a literal string,

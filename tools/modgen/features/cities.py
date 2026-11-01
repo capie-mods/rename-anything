@@ -11,6 +11,14 @@ No localisation getter returns a province's custom name, so the codes applied by
 ``set_province_name`` are also kept on the state (``rn_vpn_<k>``) and copied to
 ROOT (``rn_vpc_<k>``) when the Cities tab loads a state. A row then reads
 "Original (now New)". Names changed before this existed are not known.
+
+With CAPIE 1.7 (API level 9) the state's VPs come from the running game instead: the "Cities"
+button of the state view panel and of the States tab is a CAPIE ``vp`` action
+(:mod:`modgen.features.catalog_views`), whose records carry the state id and its VP provinces,
+and CAPIE answers the rows' names (the shown name: a player's name, else the country's VP name,
+else the VP name). ``rn_vp_rt`` on ROOT says which view's names the rows read (1 the state view,
+2 the States tab, 0 the generated table). A name applied there is shown from ROOT's buffer
+(``rn_vpc_<k>``), and nothing is stored on the state, whose slots follow the generated order.
 """
 
 from __future__ import annotations
@@ -26,6 +34,7 @@ from modgen.common import (
     slots_expr,
     state_buckets,
 )
+from modgen.features.catalog_views import CITY_LIST, CITY_PANEL, CITY_SOURCE
 from modgen.features.main_window import DynamicList, TabSpec
 from modgen.features.text_buffers import NameBuffer
 from modgen.features.world import MAP_FOREIGN, guarded_chain
@@ -37,6 +46,9 @@ VP_NAME_BUFFERS = [NameBuffer(f"VC{k}", f"rn_vpc_{k}", f"rn_vpc_{k}_len") for k 
 
 CITIES_NA = "rn_cities_na"
 """ROOT variable: 1 when the Cities tab has no data for the selected state (safe mode)."""
+
+RUNTIME = "rn_vp_rt"
+"""ROOT variable: the rows come from a CAPIE ``vp`` click (1 state view, 2 States tab), or 0."""
 
 VP_ROW_PITCH = 44
 """Vertical distance between two VP rows on the Cities tab."""
@@ -112,10 +124,15 @@ def vp_name_loc(states: StateTable, keys: set[int]) -> str:
     buckets = state_buckets(states)
     out = []
     for k in range(VP_SLOTS):
+        runtime = [
+            (check_variable(f"{RUNTIME} = {CITY_SOURCE[view]}"), view.key(k))
+            for view in (CITY_PANEL, CITY_LIST)
+        ]
         out.append(
             defined_text(
                 f"RN_VpName_{k}",
-                [
+                runtime
+                + [
                     (
                         check_variable(f"rn_sel_state_id < {(b + 1) * STATE_BUCKET}"),
                         f"RN_VPB_{k}_{b}",
@@ -148,19 +165,36 @@ def vp_name_loc(states: StateTable, keys: set[int]) -> str:
 
 
 def vp_row_loc() -> str:
-    """Return the ``RN_VpRow_<k>`` rows: "Original (now New)" when a name is stored.
+    """Return the ``RN_VpRow_<k>`` rows and the "not available" line of the Cities tab.
+
+    A row reads "Original (now New)" when a name is stored; in a list from the running game
+    (``rn_vp_rt``) it reads the name applied there, or the name CAPIE answers.
 
     Returns:
-        One ``defined_text`` per VP slot.
+        One ``defined_text`` per VP slot, then ``RN_CITIES_NA_TEXT``.
     """
-    return "".join(
+    rows = "".join(
         defined_text(
             f"RN_VpRow_{k}",
-            [(check_variable(f"rn_vpc_{k}_len > 0"), f"RN_VPROW_NOW_{k}")],
+            [
+                (
+                    f"{check_variable(f'{RUNTIME} > 0')} {check_variable(f'rn_vpc_{k}_len > 0')}",
+                    f"RN_VPROW_RT_{k}",
+                ),
+                (check_variable(f"rn_vpc_{k}_len > 0"), f"RN_VPROW_NOW_{k}"),
+            ],
             f"RN_TPROV_{k}",
         )
         for k in range(VP_SLOTS)
     )
+    # Not available: with CAPIE 1.7 the player loads the state's cities with a Cities button;
+    # before it, safe mode says so and names the update.
+    na = defined_text(
+        "RN_CITIES_NA_TEXT",
+        [(check_variable("rn_capie_api > 8"), "RN_CITIES_NA_RT")],
+        "RN_CITIES_NA_MOD",
+    )
+    return rows + na
 
 
 def load_selected_state_effect(states: StateTable) -> str:
@@ -224,34 +258,57 @@ def vp_name_effects() -> str:
             "# custom province name). STATE scope; ROOT.rn_tslot is the slot and ROOT.rn_buf\n"
             "# holds the applied codes.\n"
             "rn_vp_store_name = {\n"
+            # A list from the running game (CAPIE 1.7): its slots follow CAPIE's order, not
+            # the generated one, so the name goes only to ROOT's row buffer.
+            f"\tif = {{ limit = {{ check_variable = {{ ROOT.{RUNTIME} > 0 }} }}\n"
+            + "".join(
+                f"\t\tif = {{ limit = {{ check_variable = {{ ROOT.rn_tslot = {k} }} }} ROOT = {{\n"
+                f"\t\t\tclear_array = rn_vpc_{k}\n"
+                "\t\t\tfor_each_loop = { array = rn_buf value = rn_v"
+                f" add_to_array = {{ rn_vpc_{k} = rn_v }} }}\n"
+                f"\t\t\tset_variable = {{ rn_vpc_{k}_len = rn_len }}\n\t\t}} }}\n"
+                for k in range(VP_SLOTS)
+            )
+            + "\t}\n\telse = {\n"
         )
     ]
     o.extend(
-        f"\tif = {{ limit = {{ check_variable = {{ ROOT.rn_tslot = {k} }} }}\n"
-        f"\t\tclear_array = rn_vpn_{k}\n"
-        "\t\tfor_each_loop = { array = ROOT.rn_buf value = rn_v"
+        f"\t\tif = {{ limit = {{ check_variable = {{ ROOT.rn_tslot = {k} }} }}\n"
+        f"\t\t\tclear_array = rn_vpn_{k}\n"
+        "\t\t\tfor_each_loop = { array = ROOT.rn_buf value = rn_v"
         f" add_to_array = {{ rn_vpn_{k} = rn_v }} }}\n"
-        f"\t\tset_variable = {{ rn_vpn_{k}_len = ROOT.rn_len }}\n\t}}\n"
+        f"\t\t\tset_variable = {{ rn_vpn_{k}_len = ROOT.rn_len }}\n\t\t}}\n"
         for k in range(VP_SLOTS)
     )
-    o.append("}\n# Reset of a city name: forget the stored codes of slot ROOT.rn_tslot.\n")
+    o.append("\t}\n}\n# Reset of a city name: forget the stored codes of slot ROOT.rn_tslot.\n")
     o.append("rn_vp_forget_name = {\n")
+    o.append(f"\tif = {{ limit = {{ check_variable = {{ ROOT.{RUNTIME} > 0 }} }}\n")
     o.extend(
-        f"\tif = {{ limit = {{ check_variable = {{ ROOT.rn_tslot = {k} }} }}"
+        f"\t\tif = {{ limit = {{ check_variable = {{ ROOT.rn_tslot = {k} }} }}"
+        f" ROOT = {{ clear_array = rn_vpc_{k} set_variable = {{ rn_vpc_{k}_len = 0 }} }} }}\n"
+        for k in range(VP_SLOTS)
+    )
+    o.append("\t}\n\telse = {\n")
+    o.extend(
+        f"\t\tif = {{ limit = {{ check_variable = {{ ROOT.rn_tslot = {k} }} }}"
         f" clear_array = rn_vpn_{k} clear_variable = rn_vpn_{k}_len }}\n"
         for k in range(VP_SLOTS)
     )
-    o.append("}\n# Copy this state's stored names to ROOT for the Cities rows.\n")
+    o.append(
+        "\t}\n}\n# Copy this state's stored names to ROOT for the Cities rows (not for a list\n"
+    )
+    o.append("# from the running game, whose rows keep the names applied there).\n")
     o.append("rn_vp_names_to_root = {\n")
+    o.append(f"\tif = {{ limit = {{ check_variable = {{ ROOT.{RUNTIME} > 0 }} }} }}\n\telse = {{\n")
     o.extend(
-        f"\tROOT = {{ clear_array = rn_vpc_{k} set_variable = {{ rn_vpc_{k}_len = 0 }} }}\n"
-        f"\tfor_each_loop = {{ array = rn_vpn_{k} value = rn_v"
+        f"\t\tROOT = {{ clear_array = rn_vpc_{k} set_variable = {{ rn_vpc_{k}_len = 0 }} }}\n"
+        f"\t\tfor_each_loop = {{ array = rn_vpn_{k} value = rn_v"
         f" add_to_array = {{ array = ROOT.rn_vpc_{k} value = rn_v }} }}\n"
-        f"\tif = {{ limit = {{ has_variable = rn_vpn_{k}_len }}"
+        f"\t\tif = {{ limit = {{ has_variable = rn_vpn_{k}_len }}"
         f" ROOT = {{ set_variable = {{ rn_vpc_{k}_len = PREV.rn_vpn_{k}_len }} }} }}\n"
         for k in range(VP_SLOTS)
     )
-    o.append("}\n\n")
+    o.append("\t}\n}\n\n")
     return "".join(o)
 
 
@@ -350,7 +407,7 @@ def _elements(y0: int) -> tuple[str, ...]:
         ),
         txt("rn_cities_hint", 20, y0 + 38, "RN_CITIES_HINT", w=520, h=40),
         txt("rn_no_cities", 20, y0 + 90, "RN_NO_CITIES", w=520),
-        txt("rn_cities_na", 20, y0 + 90, "RN_CITIES_NA", w=520, h=40),
+        txt("rn_cities_na", 20, y0 + 90, "RN_CITIES_NA", w=520, h=60),
     ]
     for k in range(VP_SLOTS):
         y = y0 + VP_ROWS_Y + k * VP_ROW_PITCH
@@ -445,6 +502,7 @@ def chars_loc_entries(states: StateTable) -> list[str]:
         )
         out.append(f' RN_TPROV_{k}: "[ROOT.RN_VpName_{k}]"\n')
         out.append(f' RN_VPROW_{k}: "[ROOT.RN_VpRow_{k}]"\n')
+        out.append(f' RN_VPROW_RT_{k}: "{slots_expr(VP_NAME_BUFFERS[k].prefix)}"\n')
     return out
 
 

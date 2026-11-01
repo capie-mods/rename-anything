@@ -31,6 +31,7 @@ from modgen.features import (
     switches,
     world,
 )
+from modgen.features.catalog_views import CITY_LIST, CITY_PANEL
 from modgen.features.text_buffers import INPUT_BUFFER, slot_tables
 from modgen.features.textures import gen_textures, tga
 from modgen.gui import btn, gridbox, txt
@@ -358,7 +359,7 @@ def test_flag_picker_layout_constants() -> None:
 GATED_GUIS = (
     "rn_main_country_gui",
     "rn_main_chars_gui",
-    "rn_main_states_gui",
+    CITY_LIST.model,  # the States tab is a CAPIE vp view (its Cities button)
     "rn_main_cities_gui",
     "rn_input_gui",
 )
@@ -450,7 +451,7 @@ def test_every_keyboard_key_bumps_after_changing_the_buffer() -> None:
 def test_refresh_gate_covers_every_click() -> None:
     """Gated GUIs carry ``dirty`` and every click effect bumps the counter on ROOT last."""
     blocks = _gui_blocks(build.scripted_gui())
-    assert set(GATED_GUIS) | {"rn_state_view_gui", legacy_field.MODEL} == set(blocks)
+    assert set(GATED_GUIS) | {CITY_PANEL.model, legacy_field.MODEL} == set(blocks)
     # The CAPIE field window is not gated (CAPIE reads it), but it bumps the gate after
     # Apply and the mode switch, because the keyboard window it hands over to is gated.
     field = _click_bodies(blocks[legacy_field.MODEL])
@@ -468,7 +469,7 @@ def test_refresh_gate_covers_every_click() -> None:
             assert body.rstrip().endswith(touch), (name, click)
             assert body.count(touch) == 1, (name, click)
             assert body.rstrip()[: -len(touch)].strip(), (name, click)
-    view = blocks["rn_state_view_gui"]
+    view = blocks[CITY_PANEL.model]
     assert "dirty" not in view, "the state view scope changes without an effect"
     assert touch in view, "the state view reset bumps the player's gate"
 

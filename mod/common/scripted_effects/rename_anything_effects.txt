@@ -16,6 +16,7 @@
 #   rn_states_all / rn_states_page, rn_spage, rn_spages, rn_spage_disp
 #   rn_sel_state    typed state scope; rn_sel_state_id is its numeric map ID
 #   rn_sel_state_arr, rn_vp_cnt, rn_vp_0..4, rn_cities_na (Cities tab)
+#   rn_vp_rt        1/2: the Cities rows come from a CAPIE vp click (rn_runtime_catalog.txt), 0: table
 #   rn_cname / rn_cname_len, rn_cadj / rn_cadj_len (country name / adjective buffers)
 # Country flags: rn_open (main window), rn_input (text input window)
 #   rn_gui_dirty    refresh gate (scripted GUI dirty) of the legacy windows; bumped by rn_gui_touch
@@ -25,6 +26,9 @@
 rn_open_main = {
 	set_country_flag = rn_open
 	clr_country_flag = rn_input
+	# A Cities list from the running game is local to the session that clicked it: opening the window
+	# again starts from the generated table (or the "press Cities" line, rn_runtime_catalog.txt).
+	set_variable = { rn_vp_rt = 0 }
 	if = {
 		limit = { NOT = { check_variable = { rn_tab > 0 } } }
 		set_variable = { rn_tab = 1 }
@@ -180,6 +184,7 @@ rn_select_state = {
 	}
 	if = {
 		limit = { NOT = { has_variable = rn_sel_state } }
+		set_variable = { rn_vp_rt = 0 }
 		capital_scope = {
 			if = {
 				limit = { is_owned_by = ROOT }
@@ -188,21 +193,30 @@ rn_select_state = {
 		}
 	}
 	clear_array = rn_sel_state_arr
-	set_variable = { rn_vp_cnt = 0 }
 	set_variable = { rn_cities_na = 0 } # 1: no city data for this state (generated rn_load_selected_state)
-	set_variable = { rn_sel_state_id = 0 }
-	set_variable = { rn_vp_0 = 0 }
-	set_variable = { rn_vp_1 = 0 }
-	set_variable = { rn_vp_2 = 0 }
-	set_variable = { rn_vp_3 = 0 }
-	set_variable = { rn_vp_4 = 0 }
 	if = {
-		limit = { has_variable = rn_sel_state }
-		# Keep the typed scope for arrays. The generated state trigger dispatch
-		# writes an ordinary numeric literal and loads VPs in the same pass.
-		# Resolving here also migrates selections already present in an older save.
-		var:rn_sel_state = { rn_load_selected_state = yes }
+		# The VPs of a CAPIE vp click (rn_runtime_catalog.txt, API level 9) stay: they came with the
+		# click that selected this state, and no later command carries them again.
+		limit = { check_variable = { rn_vp_rt > 0 } has_variable = rn_sel_state }
 		add_to_array = { rn_sel_state_arr = rn_sel_state }
+	}
+	else = {
+		set_variable = { rn_vp_rt = 0 }
+		set_variable = { rn_vp_cnt = 0 }
+		set_variable = { rn_sel_state_id = 0 }
+		set_variable = { rn_vp_0 = 0 }
+		set_variable = { rn_vp_1 = 0 }
+		set_variable = { rn_vp_2 = 0 }
+		set_variable = { rn_vp_3 = 0 }
+		set_variable = { rn_vp_4 = 0 }
+		if = {
+			limit = { has_variable = rn_sel_state }
+			# Keep the typed scope for arrays. The generated state trigger dispatch
+			# writes an ordinary numeric literal and loads VPs in the same pass.
+			# Resolving here also migrates selections already present in an older save.
+			var:rn_sel_state = { rn_load_selected_state = yes }
+			add_to_array = { rn_sel_state_arr = rn_sel_state }
+		}
 	}
 }
 

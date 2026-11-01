@@ -124,12 +124,27 @@ UI: dict[str, tuple[str, str]] = {
         "This state has no victory points.",
         "Ten stan nie ma punktów zwycięstwa (miast).",
     ),
-    "RN_CITIES_NA": (
+    "RN_CITIES_NA": ("[ROOT.RN_CITIES_NA_TEXT]", "[ROOT.RN_CITIES_NA_TEXT]"),
+    "RN_CITIES_NA_MOD": (
         (
             "City names for this state are not available with this mod. "
-            "You can still rename the state."
+            "You can still rename the state. "
+            "Update CAPIE to 1.7 to use this mod's cities."
         ),
-        ("Nazwy miast tego stanu są niedostępne z tym modem. Nazwę stanu nadal można zmienić."),
+        (
+            "Nazwy miast tego stanu są niedostępne z tym modem. Nazwę stanu nadal można zmienić. "
+            "Zaktualizuj CAPIE do 1.7, aby używać miast tego moda."
+        ),
+    ),
+    "RN_CITIES_NA_RT": (
+        (
+            "Press 'Cities' in the States tab or in the state view on the map "
+            "to list this state's cities."
+        ),
+        (
+            "Naciśnij „Miasta” w zakładce Stany albo w widoku stanu na mapie, "
+            "aby wyświetlić miasta tego stanu."
+        ),
     ),
     "RN_CITIES_NOTE": (
         (

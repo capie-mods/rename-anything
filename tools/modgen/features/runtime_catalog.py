@@ -367,6 +367,8 @@ def records_effects() -> str:
         + _take_flag()
         + "\n"
         + _take_portrait()
+        + "\n"
+        + _take_vp()
     )
 
 
