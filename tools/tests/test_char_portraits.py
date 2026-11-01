@@ -274,17 +274,42 @@ def test_generated_effect_has_no_unguarded_is_character() -> None:
         assert "else_if" not in line
 
 
-def test_native_portrait_experiment_is_off_by_default() -> None:
-    """R2: the shipped mod has no ``image = "portrait"`` icon (it would run for every player)."""
-    assert characters.NATIVE_GRID not in build.gui()
-    assert characters.NATIVE_GRID not in build.scripted_gui()
-    assert '"portrait"' not in build.scripted_gui()
+def test_native_portraits_wait_for_capie_9() -> None:
+    """The native grid ships, but its array is filled only after CAPIE 1.7 records (API 9).
+
+    ``rn_build_char_page`` fills ``rn_chars_np`` when ``rn_char_native_portraits`` holds and the
+    mini portrait array otherwise, so an icon whose property is ``image = "portrait"`` never
+    runs for a player before CAPIE 1.7 (the property is evaluated for every row of the list).
+    """
+    trigger = build.generated_triggers()
+    assert (
+        f"{characters.NATIVE_TRIGGER} = {{\n\tcheck_variable = {{ rn_capie_api > 8 }}\n}}"
+        in trigger
+    )
+    assert "always = yes\n}" not in trigger.split(characters.NATIVE_TRIGGER, 1)[1]
+    effects = (
+        Path(__file__).resolve().parents[2]
+        / "mod/common/scripted_effects/rename_anything_effects.txt"
+    ).read_text(encoding="utf-8")
+    body = effects[effects.index("rn_build_char_page = {") :]
+    body = body[: body.index("\nrn_build_state_page")]
+    assert f"limit = {{ {characters.NATIVE_TRIGGER} = yes }}" in body
+    assert f"add_to_array = {{ {characters.NATIVE_ARRAY} = rn_v }}" in body
+    native = body.index(characters.NATIVE_ARRAY + " = rn_v")
+    assert body.index("else = {", native) < body.index("rn_char_portrait_index = yes")
 
 
-def test_native_portrait_experiment_adds_a_character_scoped_grid() -> None:
-    """R2: ``--native-portrait-test`` adds a scoped grid over the page with the native image."""
-    gui = build.gui(native_test=True)
-    sgui = build.scripted_gui(native_test=True)
+def test_native_portrait_test_switch_only_changes_the_trigger() -> None:
+    """``--native-portrait-test`` makes the trigger always true and changes nothing else."""
+    assert f"{characters.NATIVE_TRIGGER} = {{\n\talways = yes\n}}" in build.generated_triggers(
+        native_test=True
+    )
+
+
+def test_native_portrait_grid_is_character_scoped() -> None:
+    """The native grid iterates the page's characters with their scope and the native image."""
+    gui = build.gui()
+    sgui = build.scripted_gui()
     assert f'name = "{characters.NATIVE_GRID}"' in gui
     assert f'name = "{characters.NATIVE_ENTRY}"' in gui
     assert f'name = "{characters.NATIVE_ICON}"' in gui
@@ -292,9 +317,12 @@ def test_native_portrait_experiment_adds_a_character_scoped_grid() -> None:
     assert f'{characters.NATIVE_ICON} = {{ image = "portrait" }}' in sgui
     start = sgui.index(f"{characters.NATIVE_GRID} = {{")
     block = sgui[start : sgui.index("}", start)]
-    assert f"array = {characters.PAGED_LIST_ARRAY}" in block
+    assert f"array = {characters.NATIVE_ARRAY}" in block
     assert "change_scope = yes" in block
     assert f'entry_container = "{characters.NATIVE_ENTRY}"' in block
-    # The working mini-portrait grid stays.
+    # The mini-portrait grid stays, at the same place: the fallback before CAPIE 1.7.
     assert characters.PORTRAIT_GRID in sgui
     assert characters.PORTRAIT_GRID in gui
+    native = gui[gui.index(f'name = "{characters.NATIVE_GRID}"') :]
+    mini = gui[gui.index(f'name = "{characters.PORTRAIT_GRID}"') :]
+    assert native.split("position")[1].split("}")[0] == mini.split("position")[1].split("}")[0]

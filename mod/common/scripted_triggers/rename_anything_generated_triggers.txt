@@ -19,3 +19,10 @@ rn_cd_vp_active = {
 rn_editor_bridge_available = {
 	always = yes
 }
+
+# Characters list (ROOT = the player): the game draws each row's portrait itself
+# (image = "portrait") once the latest command records came from CAPIE 1.7 (API level 9,
+# rn_runtime_catalog.txt); before, the generated mini portraits (char_portraits.py).
+rn_char_native_portraits = {
+	check_variable = { rn_capie_api > 8 }
+}

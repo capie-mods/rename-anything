@@ -17,6 +17,8 @@
 #   rn_sel_state    typed state scope; rn_sel_state_id is its numeric map ID
 #   rn_sel_state_arr, rn_vp_cnt, rn_vp_0..4, rn_cities_na (Cities tab)
 #   rn_vp_rt        1/2: the Cities rows come from a CAPIE vp click (rn_runtime_catalog.txt), 0: table
+#   rn_chars_pp / rn_chars_np  the page's mini portraits: values of the generated table, or the
+#                   characters whose portrait the game draws itself (CAPIE API level 9 path)
 #   rn_cname / rn_cname_len, rn_cadj / rn_cadj_len (country name / adjective buffers)
 # Country flags: rn_open (main window), rn_input (text input window)
 #   rn_gui_dirty    refresh gate (scripted GUI dirty) of the legacy windows; bumped by rn_gui_touch
@@ -111,6 +113,7 @@ rn_build_char_page = {
 	add_to_temp_variable = { rn_hi = 10 }
 	clear_array = rn_chars_page
 	clear_array = rn_chars_pp
+	clear_array = rn_chars_np
 	for_each_loop = {
 		array = rn_chars_all
 		value = rn_v
@@ -121,10 +124,18 @@ rn_build_char_page = {
 				check_variable = { rn_i < rn_hi }
 			}
 			add_to_array = { rn_chars_page = rn_v }
-			# Mini portrait value of the row (generated rn_char_portraits.txt), in row order: the
-			# portrait grid over the list reads rn_chars_pp (a numeric array, like the flag picker).
-			var:rn_v = { rn_char_portrait_index = yes }
-			add_to_array = { rn_chars_pp = temp_var:rn_cp_t }
+			if = {
+				# CAPIE API level 9 path (generated rn_char_native_portraits): the game draws the row
+				# character's own portrait (image = "portrait"), also a runtime leader of another mod.
+				limit = { rn_char_native_portraits = yes }
+				add_to_array = { rn_chars_np = rn_v }
+			}
+			else = {
+				# Mini portrait value of the row (generated rn_char_portraits.txt), in row order: the
+				# portrait grid over the list reads rn_chars_pp (a numeric array, like the flag picker).
+				var:rn_v = { rn_char_portrait_index = yes }
+				add_to_array = { rn_chars_pp = temp_var:rn_cp_t }
+			}
 		}
 	}
 	set_variable = { rn_cpage_disp = rn_cpage }

@@ -94,6 +94,7 @@ scripted_gui = {
 		properties = {
 			rn_char_pp_l = { image = "GFX_rnchp_[?rn_pv|0]" }
 			rn_char_pp_s = { image = "GFX_rnchp_[?rn_pv|0]" }
+			rn_char_np = { image = "portrait" }
 		}
 		dynamic_lists = {
 			rn_chars_grid = {
@@ -107,6 +108,12 @@ scripted_gui = {
 				value = rn_pv
 				change_scope = no
 				entry_container = "rn_char_pp_entry"
+			}
+			rn_chars_np_grid = {
+				array = rn_chars_np
+				value = rn_np_char
+				change_scope = yes
+				entry_container = "rn_char_np_entry"
 			}
 		}
 	}

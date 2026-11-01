@@ -133,8 +133,9 @@ def main() -> int:
     ap.add_argument(
         "--native-portrait-test",
         action="store_true",
-        help="add the native portrait experiment to the Characters tab (review R2); "
-        "for a local in-game test only, never commit that output",
+        help="the Characters list draws the game's own portraits also without CAPIE 1.7 "
+        "(the API level 9 path, open item R-T1); for a local in-game test only, never commit "
+        "that output",
     )
     args = ap.parse_args()
     game = GameInstallation(args.game)

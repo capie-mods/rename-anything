@@ -59,20 +59,17 @@ GFX_FILE = "interface/rename_anything.gfx"
 """Sprite definitions of the legacy editor, relative to ``mod/``."""
 
 
-def tabs(
-    dlc_packs: tuple[str, ...] = (), *, native_test: bool = False
-) -> list[main_window.TabSpec]:
+def tabs(dlc_packs: tuple[str, ...] = ()) -> list[main_window.TabSpec]:
     """Return the four main window tabs in tab order.
 
     Args:
         dlc_packs: DLC blocks of the Characters list's mini portraits.
-        native_test: Add the native portrait experiment to the Characters tab (review R2).
 
     Returns:
         Country, Characters, States and Cities.
     """
     y0 = main_window.CONTENT_Y
-    chars = characters.tab(y0, dlc_packs, native_test=native_test)
+    chars = characters.tab(y0, dlc_packs)
     return [country.tab(y0), chars, states.tab(y0), cities.tab(y0)]
 
 
@@ -133,22 +130,32 @@ def effects(states_table: StateTable) -> str:
     )
 
 
-def generated_triggers() -> str:
+def generated_triggers(*, native_test: bool = False) -> str:
     """Return the scripted triggers that the hand-written files do not define.
 
+    Args:
+        native_test: ``--native-portrait-test``: the Characters list draws the game's portraits
+            without CAPIE 1.7 (a local in-game test only).
+
     Returns:
-        Contents of :data:`TRIGGERS_FILE`: the state and city cooldown triggers and
-        ``rn_editor_bridge_available``.
+        Contents of :data:`TRIGGERS_FILE`: the state and city cooldown triggers,
+        ``rn_editor_bridge_available`` and ``rn_char_native_portraits``.
     """
-    return GEN_HEADER + cooldown.triggers() + "\n" + inline_editor.bridge_gate_trigger()
+    return (
+        GEN_HEADER
+        + cooldown.triggers()
+        + "\n"
+        + inline_editor.bridge_gate_trigger()
+        + "\n"
+        + characters.native_trigger(test=native_test)
+    )
 
 
-def scripted_gui(dlc_packs: tuple[str, ...] = (), *, native_test: bool = False) -> str:
+def scripted_gui(dlc_packs: tuple[str, ...] = ()) -> str:
     """Return the complete scripted GUI file.
 
     Args:
         dlc_packs: DLC blocks of the Characters list's mini portraits.
-        native_test: Add the native portrait experiment (review R2).
 
     Returns:
         Contents of :data:`SCRIPTED_GUI_FILE`: the four tab GUIs, the input window
@@ -160,7 +167,7 @@ def scripted_gui(dlc_packs: tuple[str, ...] = (), *, native_test: bool = False) 
         "# on the clicking player's own country (ROOT). "
         "Two-client MP verification is still required.\n\n"
         "scripted_gui = {\n"
-        + main_window.scripted_guis(tabs(dlc_packs, native_test=native_test))
+        + main_window.scripted_guis(tabs(dlc_packs))
         + "\n"
         + input_window.input_gui()
         + "\n"
@@ -171,21 +178,17 @@ def scripted_gui(dlc_packs: tuple[str, ...] = (), *, native_test: bool = False) 
     )
 
 
-def gui(*, native_test: bool = False) -> str:
+def gui() -> str:
     """Return the interface ``.gui`` file.
-
-    Args:
-        native_test: Add the native portrait experiment (review R2).
 
     Returns:
         Contents of :data:`GUI_FILE`: the tab windows, the list row templates, the
         input window and the state view panel.
     """
-    parts = [GEN_HEADER, "guiTypes = {\n", main_window.windows(tabs(native_test=native_test))]
+    parts = [GEN_HEADER, "guiTypes = {\n", main_window.windows(tabs())]
     parts += characters.list_entry()
     parts += characters.portrait_entry()
-    if native_test:
-        parts += characters.native_entry()
+    parts += characters.native_entry()
     parts += states.list_entry()
     parts += cities.list_entry()
     parts += input_window.target_entry()
@@ -219,16 +222,17 @@ def write_all(  # noqa: PLR0913 - one optional input per generated catalog, keyw
         portrait_catalog: Portrait catalog; without it the portrait picker files are not written.
         char_data: Mini portraits of the Characters list; without them the list shows no portraits.
         natives: The game's map colours (the colour picker's start and "My colour").
-        native_portrait_test: Add the native portrait experiment (review R2); never committed.
+        native_portrait_test: The Characters list draws the game's portraits without CAPIE 1.7
+            (``rn_char_native_portraits`` always true); a local in-game test, never committed.
         world_data: The base game's world for safe mode (``rn_world_check``); every catalog
             effect calls it, so the real build always passes it.
     """
     sink.write_text(SCRIPTED_LOC_FILE, scripted_loc(states_table, keys))
-    sink.write_text(TRIGGERS_FILE, generated_triggers())
+    sink.write_text(TRIGGERS_FILE, generated_triggers(native_test=native_portrait_test))
     sink.write_text(EFFECTS_FILE, effects(states_table))
     packs = char_data.packs if char_data else ()
-    sink.write_text(SCRIPTED_GUI_FILE, scripted_gui(packs, native_test=native_portrait_test))
-    sink.write_text(GUI_FILE, gui(native_test=native_portrait_test))
+    sink.write_text(SCRIPTED_GUI_FILE, scripted_gui(packs))
+    sink.write_text(GUI_FILE, gui())
     sink.write_text(GFX_FILE, textures.gen_gfx())
     sink.write_text(refresh.ON_ACTIONS_FILE, GEN_HEADER + refresh.on_actions())
     if world_data is not None:

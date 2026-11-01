@@ -183,6 +183,14 @@ guiTypes = {
 			max_slots_horizontal = 1
 			format = "UPPER_LEFT"
 		}
+		gridBoxType = {
+			name = "rn_chars_np_grid"
+			position = { x = 20 y = 86 }
+			size = { width = 32 height = 360 }
+			slotsize = { width = 32 height = 36 }
+			max_slots_horizontal = 1
+			format = "UPPER_LEFT"
+		}
 	}
 
 	containerWindowType = {
@@ -442,6 +450,12 @@ guiTypes = {
 		iconType = { name = "rn_char_pp_l" position = { x = 6 y = 1 } spriteType = "GFX_rnchp_0" scale = 0.16 }
 		iconType = { name = "rn_char_pp_s" position = { x = 6 y = 3 } spriteType = "GFX_rnchp_0" scale = 0.42 }
 		iconType = { name = "rn_char_pp_u" position = { x = 6 y = 1 } spriteType = "GFX_rnchp_0" scale = 0.16 }
+	}
+	containerWindowType = {
+		name = "rn_char_np_entry"
+		size = { width = 32 height = 36 }
+		clipping = no
+		iconType = { name = "rn_char_np" position = { x = 6 y = 1 } spriteType = "GFX_rnchp_0" scale = 0.16 }
 	}
 	containerWindowType = {
 		name = "rn_state_entry"

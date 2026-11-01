@@ -12,14 +12,18 @@ Mini portrait: a second grid drawn over the rows iterates the numeric array ``rn
 (one portrait value per row, built with the page by ``rn_build_char_page``) and shows
 ``GFX_rnchp_<value>``, the way the flag picker builds its cell images (:mod:`char_portraits`).
 
-Native portrait experiment (review R2, off by default): ``tools/gen.py --native-portrait-test``
-adds a third grid that iterates the page's characters with ``change_scope = yes`` and an icon
-whose scripted GUI property is ``image = "portrait"``. In hoi4.exe 1.19.4.0 the updater
-(``BDD5B0``) draws that value natively through ``B9B1F0`` when the entry scope's character has a
-unit-leader object (``57CB60`` -> ``141023EE0``, character ``+0xA8``), with the game's fallback
-``GFX_leader_unknown``; for any other scope it sets the sprite named ``portrait``. The shipped
-mod never contains it: the updater evaluates every image property on refresh whether or not the
-icon is shown, so a dormant icon would still run for every player.
+Native portraits (the CAPIE API level 9 path): a third grid iterates ``rn_chars_np`` with
+``change_scope = yes`` and an icon whose scripted GUI property is ``image = "portrait"``. The
+updater (``BDD5B0``) draws the portrait of the entry scope's character natively through
+``B9B1F0``, the character's own portrait entry, texture paths included, so the runtime leaders of
+another mod (KaiserreduX's ``create_country_leader``) show their real portraits (CAPIE research
+runtime-catalogs-2026-11 section 3.5, confirmed on 1.19.4.1; spec section 11). Whether a dynamic
+list entry over a character array has character scope is not proven in game (open item R-T1):
+the path needs in-game confirmation. ``rn_build_char_page`` fills either ``rn_chars_np`` (when
+``rn_char_native_portraits`` holds: the latest command records came from CAPIE 1.7) or the
+mini portrait array ``rn_chars_pp`` (the generated table, the fallback before CAPIE 1.7 in the
+base game), never both, so an empty grid runs no property. ``tools/gen.py --native-portrait-test``
+makes the trigger ``always = yes`` for an in-game test without CAPIE 1.7 (never committed).
 """
 
 from __future__ import annotations
@@ -75,7 +79,13 @@ PORTRAIT_VALUE = "rn_pv"
 """Value variable of a :data:`PORTRAIT_GRID` row."""
 
 NATIVE_GRID = "rn_chars_np_grid"
-"""Grid of the native portrait experiment (:func:`native_entry`)."""
+"""Grid of the native portraits (:func:`native_entry`)."""
+
+NATIVE_ARRAY = "rn_chars_np"
+"""Country array: the page's characters whose portrait the game draws (CAPIE API level 9 path)."""
+
+NATIVE_TRIGGER = "rn_char_native_portraits"
+"""Scripted trigger (ROOT scope) that chooses the native portraits for the page."""
 
 NATIVE_ENTRY = "rn_char_np_entry"
 """Row template of :data:`NATIVE_GRID`."""
@@ -86,11 +96,8 @@ NATIVE_ICON = "rn_char_np"
 NATIVE_VALUE = "rn_np_char"
 """Value variable of a :data:`NATIVE_GRID` row (the row's character, also its scope)."""
 
-NATIVE_X = 420 - 6 - PORTRAIT_WIDTH
-"""X of the experiment's portrait box in a row: just before the Rename button (x 420)."""
-
-NATIVE_DEFAULT = "GFX_rn_key"
-"""Default sprite of :data:`NATIVE_ICON`: a key tile, so a row the property never touched shows."""
+NATIVE_DEFAULT = "GFX_rnchp_0"
+"""Default sprite of :data:`NATIVE_ICON`: the game's unknown portrait (value 0 of the table)."""
 
 ROLE_ICON_BOX = 20
 """Square, in pixels, in which each role icon is centred after the portrait."""
@@ -203,38 +210,51 @@ _TRIGGERS = f"""			rn_char_rename_click_enabled = {{ NOT = {{ AND = {{ var:{ROW_
 """Scripted GUI triggers of the Characters tab."""
 
 
-def tab(content_y: int, dlc_packs: tuple[str, ...] = (), *, native_test: bool = False) -> TabSpec:
+def native_trigger(*, test: bool = False) -> str:
+    """Return :data:`NATIVE_TRIGGER`: the page shows the game's own portraits.
+
+    Args:
+        test: ``--native-portrait-test``: always, also without CAPIE 1.7 (a local test only).
+
+    Returns:
+        The scripted trigger with its comment.
+    """
+    body = "always = yes" if test else "check_variable = { rn_capie_api > 8 }"
+    return (
+        "# Characters list (ROOT = the player): the game draws each row's portrait itself\n"
+        '# (image = "portrait") once the latest command records came from CAPIE 1.7 (API level 9,\n'
+        "# rn_runtime_catalog.txt); before, the generated mini portraits (char_portraits.py).\n"
+        f"{NATIVE_TRIGGER} = {{\n\t{body}\n}}\n"
+    )
+
+
+def tab(content_y: int, dlc_packs: tuple[str, ...] = ()) -> TabSpec:
     """Return the Characters tab.
 
     Args:
         content_y: Y position where tab content starts.
         dlc_packs: ``has_dlc`` names of the mini portraits' DLC blocks (:func:`portrait_triggers`).
-        native_test: Add the native portrait experiment (:data:`NATIVE_GRID`, review R2).
 
     Returns:
         The tab specification.
     """
-    native_elements: tuple[str, ...] = ()
-    native_lists: tuple[DynamicList, ...] = ()
-    native_property = ""
-    if native_test:
-        native_elements = (
-            gridbox(
-                NATIVE_GRID,
-                (20 + NATIVE_X, content_y),
-                (PORTRAIT_WIDTH, PAGE * LIST_ROW_HEIGHT),
-                LIST_ROW_HEIGHT,
-            ),
-        )
-        native_lists = (
-            DynamicList(
-                NATIVE_GRID,
-                PAGED_LIST_ARRAY,
-                NATIVE_ENTRY,
-                f"\t\t\t\tvalue = {NATIVE_VALUE}\n\t\t\t\tchange_scope = yes",
-            ),
-        )
-        native_property = f'\t\t\t{NATIVE_ICON} = {{ image = "portrait" }}\n'
+    native_elements = (
+        gridbox(
+            NATIVE_GRID,
+            (20, content_y),
+            (PORTRAIT_X + PORTRAIT_WIDTH, PAGE * LIST_ROW_HEIGHT),
+            LIST_ROW_HEIGHT,
+        ),
+    )
+    native_lists = (
+        DynamicList(
+            NATIVE_GRID,
+            NATIVE_ARRAY,
+            NATIVE_ENTRY,
+            f"\t\t\t\tvalue = {NATIVE_VALUE}\n\t\t\t\tchange_scope = yes",
+        ),
+    )
+    native_property = f'\t\t\t{NATIVE_ICON} = {{ image = "portrait" }}\n'
     return TabSpec(
         TAB_CHARACTERS,
         "chars",
@@ -307,18 +327,18 @@ def portrait_entry() -> list[str]:
 
 
 def native_entry() -> list[str]:
-    """Return the row template of the native portrait experiment (:data:`NATIVE_GRID`).
+    """Return the row template of the native portraits (:data:`NATIVE_GRID`).
 
-    The icon uses the large-portrait scale, so a 156 x 210 portrait fills the same 25 x 34 box as
-    the mini portrait.
+    The icon sits where the mini portrait does and uses the large-portrait scale, so a 156 x 210
+    portrait fills the same 25 x 34 box.
 
     Returns:
         GUI blocks of the ``rn_char_np_entry`` window.
     """
-    x = (PORTRAIT_WIDTH - round(156 * LARGE_SCALE)) // 2
+    x = PORTRAIT_X + (PORTRAIT_WIDTH - round(156 * LARGE_SCALE)) // 2
     y = (LIST_ROW_HEIGHT - round(210 * LARGE_SCALE)) // 2
     return [
-        entry_window(NATIVE_ENTRY, PORTRAIT_WIDTH, LIST_ROW_HEIGHT),
+        entry_window(NATIVE_ENTRY, PORTRAIT_X + PORTRAIT_WIDTH, LIST_ROW_HEIGHT),
         (
             f'\t\ticonType = {{ name = "{NATIVE_ICON}" position = {{ x = {x} y = {y} }}'
             f' spriteType = "{NATIVE_DEFAULT}" scale = {LARGE_SCALE} }}\n'
