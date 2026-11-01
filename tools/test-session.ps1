@@ -26,6 +26,14 @@
     local descriptor mod\capie.mod (the name the CAPIE launcher recognises) pointing at the
     repository folder; an existing capie.mod is backed up like the other files. Restore puts
     the backup back, or deletes the descriptor it created when its hash is unchanged.
+    capie.mod keeps its name: the CAPIE launcher accepts only mod/capie.mod (or the Workshop
+    item) in the playset. Its switch mod ships no script, so its load order does not matter.
+
+.PARAMETER WithWorkshopMod
+    Workshop IDs of subscribed mods to enable as well, for example 2076426030 (KaiserreduX)
+    for a total-conversion test. Each mod\ugc_<ID>.mod must exist. HOI4 loads mods in the
+    order of their descriptor file names, so the dev mod (zz_rename_anything_dev.mod) loads
+    after every ugc_<ID>.mod and a total conversion's replace_path cannot unload it.
 
 .OUTPUTS
     System.String / PSCustomObject. Progress lines and, after Begin, the backed-up files.
@@ -35,6 +43,9 @@
 
 .EXAMPLE
     .\tools\test-session.ps1 -Action Begin -WithCapieSwitch
+
+.EXAMPLE
+    .\tools\test-session.ps1 -Action Begin -WithCapieSwitch -WithWorkshopMod 2076426030
 
 .EXAMPLE
     .\tools\test-session.ps1 -Action Restore
@@ -49,7 +60,9 @@ param(
     [string]$UserDirectory = "$env:USERPROFILE\Documents\Paradox Interactive\Hearts of Iron IV",
     [ValidateSet('english', 'polish')]
     [string]$Language = 'english',
-    [switch]$WithCapieSwitch
+    [switch]$WithCapieSwitch,
+    [ValidatePattern('^[0-9]+$')]
+    [string[]]$WithWorkshopMod = @()
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -62,7 +75,9 @@ $script:TsDlcLoadFileName = 'dlc_load.json'
 $script:TsLegacySettingsFileName = 'settings.txt'
 $script:TsModernSettingsFileName = 'pdx_settings.txt'
 $script:TsModDirName = 'mod'
-$script:TsModDescriptorFileName = 'rename_anything_dev.mod'
+# HOI4 loads mods in descriptor file name order (not the playset order): zz_ sorts after every
+# Workshop ugc_<ID>.mod, so a total conversion's replace_path cannot unload the dev mod.
+$script:TsModDescriptorFileName = 'zz_rename_anything_dev.mod'
 $script:TsModName = 'Rename Anything (dev)'      # never the Workshop name: HOI4 then skips the Workshop item
 $script:TsModVersion = '0.1.0'
 $script:TsSupportedGameVersion = '1.19.*'
@@ -70,7 +85,7 @@ $script:TsCapieDescriptorFileName = 'capie.mod'                 # the local iden
 $script:TsCapieModName = 'CAPIE (dev)'                 # never the Workshop name: HOI4 then skips the Workshop item
 $script:TsCapieModVersion = '1.0.0'
 $script:TsCapieModRelativePath = 'plugin/capie/toggle-mod/capie'
-$script:TsModCopyDirName = 'rename_anything_dev'                 # session copy of <repo>\mod
+$script:TsModCopyDirName = 'zz_rename_anything_dev'              # session copy of <repo>\mod
 $script:TsCapieCopyDirName = 'capie_dev'                         # session copy of the switch mod
 $script:TsCopyMarkerFileName = '.test-session-copy'
 $script:TsWindowWidth = 1720
@@ -410,6 +425,8 @@ function Start-TsSession {
     .PARAMETER WithCapieSwitch
         Also enable the "CAPIE" switch mod (descriptor mod\capie.mod, the name the CAPIE
         launcher recognises).
+    .PARAMETER WithWorkshopMod
+        Workshop IDs of subscribed mods to enable too (mod\ugc_<ID>.mod must exist).
     .OUTPUTS
         System.String / PSCustomObject (status line and backed-up files)
     .EXAMPLE
@@ -421,11 +438,20 @@ function Start-TsSession {
         [Parameter(Mandatory)][string]$Directory,
         [Parameter(Mandatory)][string]$GameLanguage,
         [Parameter(Mandatory)][string]$RepoDirectory,
-        [switch]$WithCapieSwitch
+        [switch]$WithCapieSwitch,
+        [string[]]$WithWorkshopMod = @()
     )
     $manifestPath = Join-Path $Directory $script:TsManifestFileName
     if (Test-Path -LiteralPath $manifestPath) { throw 'Existing test-session manifest. Restore it first.' }
     $modDirectory = Join-Path $Directory $script:TsModDirName
+    $workshop = @()
+    foreach ($id in $WithWorkshopMod) {
+        $outer = "ugc_$id.mod"
+        if (-not (Test-Path -LiteralPath (Join-Path $modDirectory $outer) -PathType Leaf)) {
+            throw "Workshop mod descriptor not found (subscribe and start the launcher once): $(Join-Path $modDirectory $outer)"
+        }
+        $workshop += $script:TsModDirName + '/' + $outer
+    }
     $mods = @(
         [pscustomobject]@{
             Outer = $script:TsModDescriptorFileName; Folder = $script:TsModCopyDirName; Name = $script:TsModName
@@ -468,7 +494,7 @@ function Start-TsSession {
             $pdxSettings = Set-TsModernSetting -Text ([IO.File]::ReadAllText($pdxSettingsPath)) -GameLanguage $GameLanguage
         }
         if (-not (Test-Path -LiteralPath $modDirectory)) { New-Item -ItemType Directory -Path $modDirectory | Out-Null }
-        $enabled = @()
+        $enabled = @($workshop)
         foreach ($mod in $mods) {
             Copy-TsModFolder -Source $mod.Source -Target $mod.Copy -Name $mod.Name
             Write-TsUtf8 -Path (Join-Path $modDirectory $mod.Outer) -Text $mod.Text
@@ -481,6 +507,7 @@ function Start-TsSession {
         if ($null -ne $pdxSettings) { Write-TsUtf8 -Path $pdxSettingsPath -Text $pdxSettings }
         $size = "$($script:TsWindowWidth)x$($script:TsWindowHeight)"
         $switchNote = if ($WithCapieSwitch) { ', CAPIE switch mod enabled' } else { '' }
+        if ($workshop.Count -gt 0) { $switchNote += ', Workshop: ' + ($WithWorkshopMod -join ', ') }
         Write-Output "Test session prepared ($GameLanguage, $size$switchNote). The mods run from copies; after editing the repository, Restore and Begin again."
         Write-Output 'After closing HOI4 run: tools/test-session.ps1 -Action Restore'
         $files | Select-Object path, sha256
@@ -497,4 +524,4 @@ if ($Action -eq 'Restore') {
     Restore-TsSession -ManifestPath (Join-Path $UserDirectory $script:TsManifestFileName)
     exit 0
 }
-Start-TsSession -Directory $UserDirectory -GameLanguage $Language -RepoDirectory (Split-Path -Parent $PSScriptRoot) -WithCapieSwitch:$WithCapieSwitch
+Start-TsSession -Directory $UserDirectory -GameLanguage $Language -RepoDirectory (Split-Path -Parent $PSScriptRoot) -WithCapieSwitch:$WithCapieSwitch -WithWorkshopMod $WithWorkshopMod

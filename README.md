@@ -190,8 +190,10 @@ For testers comfortable with a developer setup.
 1. Keep the whole `mod/` folder of this repository, for example
    `C:/Users/you/Documents/GitHub/hoi4-rename-anything/mod`.
 2. In your HOI4 user folder (`Documents/Paradox Interactive/Hearts of Iron IV/mod/`) create
-   `rename_anything_dev.mod`. The `path` must point at the `mod` subfolder that contains
-   `common/`, `interface/` and `descriptor.mod`:
+   `zz_rename_anything_dev.mod`. The `path` must point at the `mod` subfolder that contains
+   `common/`, `interface/` and `descriptor.mod`. HOI4 loads mods in the order of these file
+   names, and the `zz_` prefix makes the dev mod load after Workshop mods (`ugc_<ID>.mod`), so a
+   total conversion such as Kaiserreich cannot unload its scripts:
 
    ```text
    name="Rename Anything (dev)"
@@ -260,7 +262,7 @@ CAPIE and you are told why. States, cities and characters still work through scr
 country name shows as the game's name until a CAPIE update supports the new version.
 
 **How do I uninstall?**
-Disable the mod in your playset and delete `rename_anything_dev.mod` (and the copied folder, if
+Disable the mod in your playset and delete `zz_rename_anything_dev.mod` (and the copied folder, if
 you made one). Close the game to unload CAPIE. Nothing in the game folder needs repairing. Names
 you set stay in the saves you made. To drop a custom country name from a save, use "Restore name"
 in the game before you uninstall. Continuing an old save without the mod was not tested; try it

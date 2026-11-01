@@ -56,6 +56,8 @@ function Invoke-FixtureHelper {
         Fixture user folder.
     .PARAMETER WithCapieSwitch
         Pass -WithCapieSwitch to the helper.
+    .PARAMETER WorkshopMod
+        Workshop IDs passed as -WithWorkshopMod.
     .OUTPUTS
         None.
     .EXAMPLE
@@ -66,13 +68,13 @@ function Invoke-FixtureHelper {
     param(
         [Parameter(Mandatory)][ValidateSet('Begin', 'Restore')][string]$Action,
         [Parameter(Mandatory)][string]$Directory,
-        [switch]$WithCapieSwitch
+        [switch]$WithCapieSwitch,
+        [string[]]$WorkshopMod = @()
     )
-    if ($WithCapieSwitch) {
-        & powershell.exe -NoProfile -File $helper -Action $Action -UserDirectory $Directory -Language polish -WithCapieSwitch | Out-Host
-    } else {
-        & powershell.exe -NoProfile -File $helper -Action $Action -UserDirectory $Directory -Language polish | Out-Host
-    }
+    $arguments = @('-NoProfile', '-File', $helper, '-Action', $Action, '-UserDirectory', $Directory, '-Language', 'polish')
+    if ($WithCapieSwitch) { $arguments += '-WithCapieSwitch' }
+    if ($WorkshopMod.Count -gt 0) { $arguments += @('-WithWorkshopMod', ($WorkshopMod -join ',')) }
+    & powershell.exe @arguments | Out-Host
     Assert-Fixture -Condition ($LASTEXITCODE -eq 0) -Message "Helper $Action exit $LASTEXITCODE"
 }
 
@@ -219,12 +221,12 @@ foreach ($existing in @($false, $true)) {
     Invoke-FixtureHelper -Action Begin -Directory $dir -WithCapieSwitch
     $dlc = Get-Content -LiteralPath (Join-Path $dir 'dlc_load.json') -Raw | ConvertFrom-Json
     Assert-Fixture -Condition (@($dlc.enabled_mods) -contains 'mod/capie.mod') -Message "CAPIE switch enabled (existing=$existing)"
-    Assert-Fixture -Condition (@($dlc.enabled_mods) -contains 'mod/rename_anything_dev.mod') -Message 'Dev mod still enabled'
+    Assert-Fixture -Condition (@($dlc.enabled_mods) -contains 'mod/zz_rename_anything_dev.mod') -Message 'Dev mod still enabled'
     $descriptor = Get-Content -LiteralPath $capie -Raw
     Assert-Fixture -Condition ($descriptor -match 'path=".*/mod/capie_dev"') -Message 'Descriptor points at the session copy'
     $inner = Get-Content -LiteralPath (Join-Path $dir 'mod\capie_dev\descriptor.mod') -Raw
     Assert-Fixture -Condition ($inner -match 'name="CAPIE \(dev\)"') -Message 'Session copy descriptor.mod has the session name (the launcher reads it)'
-    $devInner = Get-Content -LiteralPath (Join-Path $dir 'mod\rename_anything_dev\descriptor.mod') -Raw
+    $devInner = Get-Content -LiteralPath (Join-Path $dir 'mod\zz_rename_anything_dev\descriptor.mod') -Raw
     Assert-Fixture -Condition ($devInner -match 'name="Rename Anything \(dev\)"') -Message 'Dev copy descriptor.mod is not the Workshop name'
     Assert-Fixture -Condition ($descriptor -match 'name="CAPIE \(dev\)"') -Message 'Descriptor name differs from the Workshop item'
     Invoke-FixtureHelper -Action Restore -Directory $dir
@@ -239,10 +241,33 @@ foreach ($existing in @($false, $true)) {
     $left = @(Get-ChildItem -LiteralPath $dir -Recurse -File | Where-Object { -not $before.ContainsKey($_.FullName) })
     Assert-Fixture -Condition ($left.Count -eq 0) -Message "Restore removes every session file ($(($left | ForEach-Object { $_.FullName }) -join ', '))"
 }
+# Total-conversion session: a subscribed Workshop mod is enabled too, and the dev descriptor sorts
+# after it (HOI4 loads mods in descriptor file name order). A missing Workshop descriptor fails Begin.
+$tc = Join-Path $fixtureRoot 'workshop'
+New-Item -ItemType Directory -Path (Join-Path $tc 'mod') | Out-Null
+Write-FixtureText -Path (Join-Path $tc 'dlc_load.json') -Text '{"enabled_mods":[],"disabled_dlcs":[]}'
+Write-FixtureText -Path (Join-Path $tc 'settings.txt') -Text $legacyText
+Write-FixtureText -Path (Join-Path $tc 'mod\ugc_2076426030.mod') -Text 'name="KaiserreduX"'
+Invoke-FixtureHelper -Action Begin -Directory $tc -WorkshopMod @('2076426030')
+$dlc = Get-Content -LiteralPath (Join-Path $tc 'dlc_load.json') -Raw | ConvertFrom-Json
+Assert-Fixture -Condition (@($dlc.enabled_mods) -contains 'mod/ugc_2076426030.mod') -Message 'Workshop mod enabled'
+Assert-Fixture -Condition (@($dlc.enabled_mods) -contains 'mod/zz_rename_anything_dev.mod') -Message 'Dev mod enabled next to the Workshop mod'
+$order = @('ugc_2076426030.mod', 'zz_rename_anything_dev.mod') | Sort-Object -CaseSensitive
+Assert-Fixture -Condition ($order[-1] -eq 'zz_rename_anything_dev.mod') -Message 'Dev descriptor sorts after the Workshop descriptor'
+Invoke-FixtureHelper -Action Restore -Directory $tc
+Assert-Fixture -Condition (-not (Test-Path -LiteralPath (Join-Path $tc 'mod\zz_rename_anything_dev'))) -Message 'Workshop session copy removed'
+$savedPreference = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'   # the refused Begin writes to stderr on purpose
+& powershell.exe -NoProfile -File $helper -Action Begin -UserDirectory $tc -Language polish -WithWorkshopMod 1 2>&1 | Out-Null
+$refusedExit = $LASTEXITCODE
+$ErrorActionPreference = $savedPreference
+Assert-Fixture -Condition ($refusedExit -ne 0) -Message 'Begin refuses a Workshop ID without a descriptor'
+Assert-Fixture -Condition (-not (Test-Path -LiteralPath (Join-Path $tc $script:FixtureManifestName))) -Message 'Refused Begin leaves no manifest'
 $report = [pscustomobject]@{
     modern_begin_restore = 'PASS'; modern_manifest_hashes = 'PASS'; modern_values = 'PASS'
     unrelated_settings_preserved = 'PASS'; all_three_sha256_restored = 'PASS'
-    old_two_file_manifest_restore = 'PASS'; capie_switch_begin_restore = 'PASS'; fixture_root = $fixtureRoot
+    old_two_file_manifest_restore = 'PASS'; capie_switch_begin_restore = 'PASS'
+    workshop_mod_begin_restore = 'PASS'; fixture_root = $fixtureRoot
 }
 $report | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $fixtureRoot 'result.json') -Encoding UTF8
 $report | ConvertTo-Json
