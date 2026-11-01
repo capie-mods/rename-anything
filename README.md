@@ -278,6 +278,15 @@ Renaming and Restore keep working. A total conversion must load before Rename An
 Workshop item does; a local copy needs a descriptor file name that sorts after `ugc_`, see
 above). To see what a mod would turn off: `python tools/check.py "<game>" --world-of "<mod>"`.
 
+With CAPIE 1.7 (API level 9) the flag and portrait pickers and the Cities tab list what the
+running game has instead, whatever mods are loaded (KaiserreduX, Kaiserreich, The New Order,
+Millennium Dawn, The Road to 56 and others): choose "This country" or "All" in a picker, or
+"Cities" in a state's panel or on the States tab. A picked flag or portrait is stored by its
+name (a flag file, a sprite or an image path), so saves and multiplayer games stay valid. The
+Characters list then shows each character's own portrait, drawn by the game (to be confirmed in
+the game). Before CAPIE 1.7 the base game's lists stay as above, and in a total conversion the
+pickers and the Cities tab say that CAPIE 1.7 is needed for that mod's flags, leaders and cities.
+
 ## Development
 
 ```powershell

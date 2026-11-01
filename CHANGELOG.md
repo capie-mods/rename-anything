@@ -6,8 +6,24 @@ turns the section of the version in `mod/descriptor.mod` into the Workshop chang
 
 ## [Unreleased]
 
-## [0.4.0] - 2026-11-01
+## [0.5.0] - 2026-11-01
 
+- New, needs CAPIE 1.7: the flag and portrait pickers list the flags and portraits of the game
+  you are playing, with every loaded mod: KaiserreduX, Kaiserreich, The New Order, Millennium
+  Dawn, The Road to 56 and others. Open the picker and choose "This country" or "All"; page with
+  the arrows (the double arrows go to the first and the last page). Image portraits of mods such
+  as KaiserreduX's leaders can be chosen too.
+- A chosen flag or portrait is stored by its name, not by its place in a list, so saves and
+  multiplayer games stay valid when other players or later versions have other mods.
+- New, needs CAPIE 1.7: the Cities tab lists a state's cities from the game you are playing,
+  with the names the game shows (also names set by other mods or events). Press "Cities" in a
+  state's panel on the map or on the States tab.
+- New, needs CAPIE 1.7: the Characters list shows each character's own portrait, also for
+  leaders that a mod creates during the game.
+- Without CAPIE 1.7 the lists are the base game's, as before; in a new game the first flag or
+  portrait picker you open asks once for "This country" or "All". In a total conversion the
+  flag, portrait and city lists say that CAPIE 1.7 is needed for that mod's flags, leaders and
+  cities.
 - Works better with total conversions such as Kaiserreich, KaiserreduX, The New Order, Millennium
   Dawn and Old World Blues. Lists that come from the base game are no longer offered there: the
   Cities tab, the flag list and the portrait list say they are not available with this mod
