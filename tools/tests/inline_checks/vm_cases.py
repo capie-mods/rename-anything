@@ -523,7 +523,7 @@ def run_stale_sentinel(ctx: Context) -> int:
 
 
 def run_refused_sentinels(ctx: Context) -> int:
-    """Cause-coded refusals (-2, -3) show their own line; nothing is written.
+    """Cause-coded refusals (-2, -3, -4) show their own line; nothing is written.
 
     The guard still returns 8 (any negative command epoch differs from the
     opening epoch); only the status line tells the player that reopening the
@@ -562,7 +562,7 @@ def run_refused_sentinels(ctx: Context) -> int:
         assert vm.persistent["rn_ip_status_err"] == code, ("leader", sentinel)
         assert vm.localized("RN_IP_STATUS") == want, ("leader", sentinel)
         cases += 1
-    for sentinel in (STALE_SENTINEL, -4, 0):
+    for sentinel in (STALE_SENTINEL, -5, 0):
         vm = ctx.vm("country")
         vm.enforce = False
         vm.temp["rn_ip_cmd_epoch"] = Decimal(sentinel)

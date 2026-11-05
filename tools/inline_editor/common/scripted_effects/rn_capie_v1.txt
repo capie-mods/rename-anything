@@ -3,7 +3,7 @@
 # window (capie_v1_ed__rn__legacy). The private rn_ip_* editors keep their frozen alias records.
 #
 # CAPIE adds capie_* records to the Apply of a registered editor: capie_cap (API level), capie_epoch
-# (the opening epoch read from the carrier, or -1/-2/-3 as a sentinel), capie_nf and per field
+# (the opening epoch read from the carrier, or -1/-2/-3/-4 as a sentinel), capie_nf and per field
 # capie_f<n>_err/_at/_len/_0.._31. These adapters copy a field into the legacy temps rn_native_* /
 # rn_nativeb_*, so the unchanged, hash-pinned validators (rn_inline_payload.txt,
 # rn_inline_pair_payload.txt) check it and the existing copies fill the scratch buffers. Codes
@@ -13,6 +13,7 @@
 # Errors (temp rn_cv1_err, then ROOT rn_cv1_st_err for the status line):
 #   0 ok; 1/4/5/6 field (validator); 10 CAPIE missing (no capie_cap >= 2); 11 cooldown;
 #   12 stale opening (sentinel -1 or another epoch); 13 editor unavailable (sentinel -2/-3);
+#   19 CAPIE stopped (sentinel -4, CAPIE 1.7: CAPIE calls the game no more until a restart);
 #   20 not allowed (target is not the player's subject, or the actor is AI).
 
 # Header. Input temp rn_cv1_open = the epoch the editor stored at opening (>= 1).
@@ -30,6 +31,10 @@ rn_cv1_header = {
 	if = {
 		limit = { NOT = { check_variable = { temp_var:capie_cap > 1 } } }
 		set_temp_variable = { rn_cv1_err = 10 }
+	}
+	else_if = {
+		limit = { check_variable = { temp_var:capie_epoch = -4 } }
+		set_temp_variable = { rn_cv1_err = 19 }
 	}
 	else_if = {
 		limit = { OR = { check_variable = { temp_var:capie_epoch = -2 } check_variable = { temp_var:capie_epoch = -3 } } }

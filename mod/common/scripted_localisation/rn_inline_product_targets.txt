@@ -34,7 +34,7 @@ defined_text = {
 	text = { localization_key = RN_IPP_EMPTY }
 }
 
-# Status line of the party editor: CAPIE missing, cause-coded refusals, then the stale-target line
+# Status line of the party editor: CAPIE missing, cause-coded refusals (CAPIE stopped included), then the stale-target line
 # once if the target no longer matches; otherwise cooldown, field error (reason when the bridge
 # sends one), the neutral hint, and the stale-target line again for guard errors 7..10.
 defined_text = {
@@ -42,6 +42,7 @@ defined_text = {
 	text = { trigger = { check_variable = { rn_ip_status_err = 12 } } localization_key = RN_IP_ERR_NO_BRIDGE }
 	text = { trigger = { check_variable = { rn_ip_status_err = 13 } } localization_key = RN_IP_ERR_NO_COUNTER }
 	text = { trigger = { check_variable = { rn_ip_status_err = 14 } } localization_key = RN_IP_ERR_RENAME_LIMIT }
+	text = { trigger = { check_variable = { rn_ip_status_err = 19 } } localization_key = RN_IP_ERR_CAPIE_STOPPED }
 	text = { trigger = { NOT = { rn_ipp_party_target_matches = yes } } localization_key = RN_IPP_TARGET_CHANGED }
 	text = { trigger = { check_variable = { rn_ip_status_err = 21 } } localization_key = RN_FEATURE_OFF_STATUS }
 	text = { trigger = { check_variable = { rn_ip_status_err = 11 } } localization_key = RN_IP_ERR_CD_PARTY }
@@ -59,7 +60,8 @@ defined_text = {
 	text = { localization_key = RN_IPP_TARGET_CHANGED }
 }
 
-# Status line of the leader and country editors (display only): hint, CAPIE missing, cooldown,
+# Status line of the leader and country editors (display only): hint, CAPIE missing, cause-coded
+# refusals (CAPIE stopped included), cooldown,
 # stale editor (guard errors 7..10), then the field error with its reason when known.
 defined_text = {
 	name = RN_IP_STATUS
@@ -67,6 +69,7 @@ defined_text = {
 	text = { trigger = { check_variable = { rn_ip_status_err = 12 } } localization_key = RN_IP_ERR_NO_BRIDGE }
 	text = { trigger = { check_variable = { rn_ip_status_err = 13 } } localization_key = RN_IP_ERR_NO_COUNTER }
 	text = { trigger = { check_variable = { rn_ip_status_err = 14 } } localization_key = RN_IP_ERR_RENAME_LIMIT }
+	text = { trigger = { check_variable = { rn_ip_status_err = 19 } } localization_key = RN_IP_ERR_CAPIE_STOPPED }
 	text = { trigger = { check_variable = { rn_ip_status_err = 21 } } localization_key = RN_FEATURE_OFF_STATUS }
 	text = { trigger = { check_variable = { rn_ip_status_err = 11 } has_country_flag = rn_ip_leader_open } localization_key = RN_IP_ERR_CD_LEADER }
 	text = { trigger = { check_variable = { rn_ip_status_err = 11 } } localization_key = RN_IP_ERR_CD_COUNTRY }

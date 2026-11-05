@@ -8,6 +8,8 @@
 # 12 = no command epoch from the native editor bridge (extension not running, DLL-less mode).
 # 13/14 = the bridge refused the editor with a cause-coded command epoch (-2 no caption counter,
 # -3 caption counter at its limit); reopening does not help. -1 stays the plain stale code 8.
+# 19 = CAPIE stopped (command epoch -4, CAPIE 1.7): after a fault CAPIE calls the game no more, or
+# capie_core.dll has no name layers; only a restart helps. An older CAPIE never sends -4.
 # rn_ip_status_why (display only) names the problem of a code-1 field for the status line:
 # 1 empty, 2 too long, 3 character the game cannot show; absent = the bridge sent no reason.
 
@@ -52,7 +54,7 @@ rn_ip_status_no_bridge = {
 	}
 }
 
-# Cause-coded refusal from the bridge (rev7): rn_ip_cmd_epoch = -2 or -3 (the guard already returned 8).
+# Cause-coded refusal from the bridge (rev7): rn_ip_cmd_epoch = -2, -3 or -4 (the guard already returned 8).
 rn_ip_status_refused = {
 	if = {
 		limit = { has_variable = rn_ip_status_err check_variable = { temp_var:rn_ip_cmd_epoch = -2 } }
@@ -61,6 +63,10 @@ rn_ip_status_refused = {
 	else_if = {
 		limit = { has_variable = rn_ip_status_err check_variable = { temp_var:rn_ip_cmd_epoch = -3 } }
 		set_variable = { rn_ip_status_err = 14 }
+	}
+	else_if = {
+		limit = { has_variable = rn_ip_status_err check_variable = { temp_var:rn_ip_cmd_epoch = -4 } }
+		set_variable = { rn_ip_status_err = 19 }
 	}
 }
 

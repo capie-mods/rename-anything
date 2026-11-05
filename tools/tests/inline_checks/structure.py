@@ -356,6 +356,7 @@ def check_status(
         "RN_IP_ERR_NO_BRIDGE",
         "RN_IP_ERR_NO_COUNTER",
         "RN_IP_ERR_RENAME_LIMIT",
+        "RN_IP_ERR_CAPIE_STOPPED",
         "RN_IPP_TARGET_CHANGED",
         "RN_FEATURE_OFF_STATUS",
         "RN_IP_ERR_CD_PARTY",
@@ -370,15 +371,16 @@ def check_status(
         "RN_IPP_LONG_UNKNOWN",
         "RN_IPP_TARGET_CHANGED",
     ]
-    # NO_BRIDGE and the two cause-coded refusals apply to any target. Then one target check
+    # NO_BRIDGE and the three cause-coded refusals apply to any target. Then one target check
     # (first match: every later branch is reached only when the target matches) and no repeats.
-    assert get(party_status[3][2], "trigger") == [("NOT", "=", [MATCHES])]
-    assert not any(MATCHES in get(t[2], "trigger") for t in party_status[4:-1])
+    assert get(party_status[4][2], "trigger") == [("NOT", "=", [MATCHES])]
+    assert not any(MATCHES in get(t[2], "trigger") for t in party_status[5:-1])
     assert [get(t[2], "localization_key") for t in locs["RN_IP_STATUS"] if t[0] == "text"] == [
         "RN_IP_HINT",
         "RN_IP_ERR_NO_BRIDGE",
         "RN_IP_ERR_NO_COUNTER",
         "RN_IP_ERR_RENAME_LIMIT",
+        "RN_IP_ERR_CAPIE_STOPPED",
         "RN_FEATURE_OFF_STATUS",
         "RN_IP_ERR_CD_LEADER",
         "RN_IP_ERR_CD_COUNTRY",

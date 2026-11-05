@@ -7,6 +7,7 @@ defined_text = {
 	text = { trigger = { ROOT = { check_variable = { rn_cv1_st_err = 22 } } } localization_key = RN_CAT_ERR_OFF }
 	text = { trigger = { ROOT = { check_variable = { rn_cv1_st_err = 23 } } } localization_key = RN_CAT_ERR_RETRY }
 	text = { trigger = { ROOT = { check_variable = { rn_cv1_st_err = 13 } } } localization_key = RN_CV1_ERR_SETUP }
+	text = { trigger = { ROOT = { check_variable = { rn_cv1_st_err = 19 } } } localization_key = RN_IP_ERR_CAPIE_STOPPED }
 	text = { trigger = { ROOT = { check_variable = { rn_cv1_st_err = 12 } } } localization_key = RN_IP_ERR_STALE }
 	text = { trigger = { ROOT = { check_variable = { rn_cv1_st_err = 15 } } } localization_key = RN_FP_ERR_CAPIE_OLD }
 	text = { trigger = { ROOT = { check_variable = { rn_cv1_st_err = 16 } } } localization_key = RN_FP_ERR_NO_LAYER }

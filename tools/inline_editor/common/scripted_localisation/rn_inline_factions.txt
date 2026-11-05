@@ -6,6 +6,7 @@ defined_text = {
 	text = { trigger = { check_variable = { rn_cv1_st_err = 10 } } localization_key = RN_IP_ERR_NO_BRIDGE }
 	text = { trigger = { check_variable = { rn_cv1_st_err = 15 } } localization_key = RN_FAC_ERR_CAPIE_OLD }
 	text = { trigger = { check_variable = { rn_cv1_st_err = 13 } } localization_key = RN_CV1_ERR_SETUP }
+	text = { trigger = { check_variable = { rn_cv1_st_err = 19 } } localization_key = RN_IP_ERR_CAPIE_STOPPED }
 	text = { trigger = { check_variable = { rn_cv1_st_err = 20 } } localization_key = RN_SUB_ERR_RIGHTS }
 	text = { trigger = { check_variable = { rn_cv1_st_err = 12 } } localization_key = RN_IP_ERR_STALE }
 	text = { trigger = { check_variable = { rn_cv1_st_err = 11 } } localization_key = RN_FAC_ERR_CD }

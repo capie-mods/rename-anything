@@ -36,6 +36,9 @@ turns the section of the version in `mod/descriptor.mod` into the Workshop chang
 - No more error log lines when another mod removes countries of the base game.
 - For total conversions, Rename Anything has to load after them. The Workshop version already
   does.
+- When CAPIE has stopped after an error, every editor now says "CAPIE stopped after an error.
+  Save, then restart the game." instead of asking you to open the editor again, which could not
+  help. Needs CAPIE 1.7; with an older CAPIE you see the old message.
 
 ## [0.3.0] - 2026-11-01
 

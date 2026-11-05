@@ -89,10 +89,15 @@ STATUS_HEIGHT = 14
 STALE_SENTINEL = -1
 """Command epoch the bridge sends for a stale editor (reopening helps)."""
 
-REFUSED_SENTINELS = {-2: 13, -3: 14}
-"""Cause-coded command epochs (rev7: -2 no caption counter, -3 counter at 999) and status codes."""
+REFUSED_SENTINELS = {-2: 13, -3: 14, -4: 19}
+"""Cause-coded command epochs (rev7: -2 no caption counter, -3 counter at 999; CAPIE 1.7: -4 CAPIE
+stopped) and status codes."""
 
-REFUSED_KEYS = {13: "RN_IP_ERR_NO_COUNTER", 14: "RN_IP_ERR_RENAME_LIMIT"}
+REFUSED_KEYS = {
+    13: "RN_IP_ERR_NO_COUNTER",
+    14: "RN_IP_ERR_RENAME_LIMIT",
+    19: "RN_IP_ERR_CAPIE_STOPPED",
+}
 """Status code of a cause-coded refusal and its status-line key."""
 
 ERR_CLOSED = 7

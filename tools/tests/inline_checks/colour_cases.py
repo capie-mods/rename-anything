@@ -60,6 +60,7 @@ ERR = {
     "stale": 12,
     "setup": 13,
     "old": 15,
+    "stopped": 19,
     "layer": 16,
     "code": 17,
     "mine": 18,
@@ -675,6 +676,7 @@ REJECTIONS: list[tuple[str, dict[str, Any], int]] = [
     ("stale epoch", {"epoch": Decimal(99)}, ERR["stale"]),
     ("old epoch", {"epoch": Decimal(-1)}, ERR["stale"]),
     ("editor unavailable", {"epoch": Decimal(-2)}, ERR["setup"]),
+    ("CAPIE stopped", {"epoch": Decimal(-4)}, ERR["stopped"]),
 ]
 """Apply refused by the CAPIE header: label, :func:`capie` keywords, error."""
 

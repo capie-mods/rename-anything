@@ -60,6 +60,9 @@ ERR_STALE = 12
 ERR_SETUP = 13
 """rn_cv1_err: sentinel -2 (registry full) or -3 (layout invalid)."""
 
+ERR_STOPPED = 19
+"""rn_cv1_err: sentinel -4 (CAPIE 1.7): CAPIE stopped calling the game; only a restart helps."""
+
 ERR_RIGHTS = 20
 """rn_cv1_err: the target is not a subject of the player, or the editor is not open."""
 
@@ -628,6 +631,9 @@ def run_capie_header(ctx: Context) -> int:
         ({"capie_epoch": Decimal(-1)}, Decimal(SUB_EPOCH), ERR_STALE),
         ({"capie_epoch": Decimal(-2)}, Decimal(SUB_EPOCH), ERR_SETUP),
         ({"capie_epoch": Decimal(-3)}, Decimal(SUB_EPOCH), ERR_SETUP),
+        ({"capie_epoch": Decimal(-4)}, Decimal(SUB_EPOCH), ERR_STOPPED),
+        ({"capie_epoch": Decimal(-4)}, Decimal(0), ERR_STOPPED),
+        ({"capie_epoch": Decimal(-5)}, Decimal(SUB_EPOCH), ERR_STALE),
         ({"capie_epoch": Decimal(SUB_EPOCH - 1)}, Decimal(SUB_EPOCH), ERR_STALE),
         ({"capie_epoch": Decimal(0)}, Decimal(0), ERR_STALE),
     ]
@@ -839,6 +845,7 @@ REJECTIONS: list[tuple[str, Callable[[CapieVM], object], int]] = [
     ("sentinel -1", lambda v: v.temp.update(capie_epoch=Decimal(-1)), ERR_STALE),
     ("other opening", lambda v: v.temp.update(capie_epoch=Decimal(SUB_EPOCH + 1)), ERR_STALE),
     ("registry full", lambda v: v.temp.update(capie_epoch=Decimal(-2)), ERR_SETUP),
+    ("CAPIE stopped", lambda v: v.temp.update(capie_epoch=Decimal(-4)), ERR_STOPPED),
     ("empty adjective", lambda v: v.temp.update(capie_f2_err=Decimal(1)), ERR_FIELD),
 ]
 """Subject country Apply rejections: label, change to a ready VM, expected rn_cv1_err."""
@@ -848,6 +855,7 @@ REJECTION_STATUS = {
     ERR_NO_CAPIE: "RN_IP_ERR_NO_BRIDGE",
     ERR_STALE: "RN_IP_ERR_STALE",
     ERR_SETUP: "RN_CV1_ERR_SETUP",
+    ERR_STOPPED: "RN_IP_ERR_CAPIE_STOPPED",
     ERR_FIELD: "RN_IP_ERR_COUNTRY_ADJ_EMPTY",
 }
 """Status line key the subject editor shows for a rejection code."""
