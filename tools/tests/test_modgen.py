@@ -503,7 +503,11 @@ def test_hand_written_entries_bump_the_gate_and_character_apply_is_light() -> No
     assert "rn_refresh_chars = yes" in lists
     assert "every_owned_state" in lists
     assert "every_owned_state" not in chars
-    assert chars.count("every_character") == 2  # noqa: PLR2004 - leader first, then the rest
+    # The ruler first from country_leader (a duplicate-token ruler is missing from the
+    # character list), then every character that does not rule.
+    assert chars.index("rn_ruler_get = yes") < chars.index("every_character")
+    assert chars.count("every_character") == 1
+    assert "limit = { is_country_leader = no }" in chars
     apply = input_window.apply_input_effect()
     assert "rn_refresh_chars = yes" in apply
     assert "rn_refresh_lists" not in apply

@@ -287,11 +287,9 @@ rn_ppr_apply = {
 	}
 	if = {
 		limit = { check_variable = { temp_var:rn_cv1_err = 0 } }
+		rn_pp_pinned_ruler = yes
 		var:rn_pp_target = {
-			every_character = {
-				limit = { is_country_leader = yes is_in_array = { array = ROOT.rn_pp_char_arr value = THIS } }
-				rn_character_portrait_carrier_set_named = yes
-			}
+			if = { limit = { check_variable = { temp_var:rn_pp_ruler > 0 } } var:rn_pp_ruler = { rn_character_portrait_carrier_set_named = yes } }
 			rn_pp_cooldown_start = yes
 			rn_country_portrait_commit = yes
 		}

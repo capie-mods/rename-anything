@@ -159,7 +159,12 @@ def check_callbacks(models: dict[str, Any]) -> None:
                             ("rn_ip_status_clear", "=", "yes"),
                         ],
                     ),
-                    ("else", "=", plain),
+                    # Status cleared first, then 22 when Open found no ruling leader.
+                    (
+                        "else",
+                        "=",
+                        [*plain[::-1], ("rn_ip_status_record_open", "=", "yes")],
+                    ),
                 ]
             else:
                 assert open_click[1:] == plain
@@ -299,8 +304,23 @@ def check_guards(effects: dict[str, Any], triggers: dict[str, Any]) -> None:
     second = success_if(first)
     assert second[0] == leader[0]
     final = success_if(second)
-    assert final[1] == ("rn_inline_leader_refresh", "=", "yes")
-    assert ("check_variable", "=", [("rn_ip_leader_current^num", "=", "1")]) in list(walk(final))
+    # The ruler is read again from country_leader (rn_ruler_get) right before the write and
+    # must be the single pin; no character list (a duplicate-token ruler is missing there).
+    ruler_pinned = (
+        "is_in_array",
+        "=",
+        [("array", "=", "rn_ip_leader_target"), ("value", "=", "temp_var:rn_ruler")],
+    )
+    assert final[1] == ("rn_ruler_get", "=", "yes")
+    assert ruler_pinned in list(walk(final))
+    assert ruler_pinned in list(walk(effects["rn_inline_leader_guard"]))
+    assert ("rn_ruler_get", "=", "yes") in list(walk(effects["rn_inline_leader_guard"]))
+    VM_MODULE.pure_audit(effects, "rn_ruler_get")
+    get_ruler = effects["rn_ruler_get"]
+    assert get_ruler[0] == ("set_temp_variable", "=", [("rn_ruler", "=", "country_leader")])
+    for name in ("rn_inline_leader_refresh", "rn_inline_leader_guard", "rn_inline_leader_apply"):
+        keys = {k for k, _, _ in walk(effects[name])}
+        assert not keys & {"every_character", "any_character"}, name
     assert len([n for n in walk(leader) if n[0] == "set_character_name"]) == 1
     assert not any(v == "POL" or v.startswith("POL_") for b in effects.values() for v in tokens(b))
     # Own party Apply: one copy per group branch. Subject and faction setters reuse the copy as
@@ -382,6 +402,7 @@ def check_status(
         "RN_IP_ERR_RENAME_LIMIT",
         "RN_IP_ERR_CAPIE_STOPPED",
         "RN_FEATURE_OFF_STATUS",
+        "RN_IP_ERR_NO_RULER",
         "RN_IP_ERR_CD_LEADER",
         "RN_IP_ERR_CD_COUNTRY",
         "RN_IP_ERR_STALE",
@@ -399,6 +420,10 @@ def check_status(
         assert not any("rn_ip_status_" in str(n) for n in walk(body)), name
     for name, body in models.items():
         for key, _, trig in get(body, "triggers"):
+            if key == "rn_ip_leader_no_ruler_visible":
+                # Display only: the launcher's line for status 22 (no ruling leader).
+                assert trig == [("check_variable", "=", [("rn_ip_status_err", "=", "22")])]
+                continue
             assert not any("rn_ip_status_" in str(n) for n in walk(trig)), (name, key)
 
 

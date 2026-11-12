@@ -82,6 +82,24 @@ rn_pp_open_sub = {
 	}
 }
 
+# ROOT scope. Output temp rn_pp_ruler: the pinned leader (rn_pp_char_arr) when it still rules
+# var:rn_pp_target, else 0. The ruler comes from country_leader, not from the target's character
+# list, which can miss a ruler that shares its token with other characters (KaiserreduX).
+rn_pp_pinned_ruler = {
+	set_temp_variable = { rn_pp_ruler = 0 }
+	if = {
+		limit = { has_variable = rn_pp_target check_variable = { rn_pp_char_arr^num = 1 } }
+		var:rn_pp_target = { rn_ruler_get = yes }
+		if = {
+			limit = {
+				check_variable = { temp_var:rn_ruler > 0 }
+				is_in_array = { array = rn_pp_char_arr value = temp_var:rn_ruler }
+			}
+			set_temp_variable = { rn_pp_ruler = temp_var:rn_ruler }
+		}
+	}
+}
+
 # ROOT scope, target pinned. Pins the target's country leader and preselects its portrait when this
 # mod set it (the game's own portrait has no script getter; the politics view shows it).
 rn_pp_open_common = {
@@ -89,18 +107,18 @@ rn_pp_open_common = {
 	if = { limit = { check_variable = { rn_pp_epoch > 999999 } } set_variable = { rn_pp_epoch = 1 } }
 	rn_cv1_status_clear = yes
 	clear_array = rn_pp_char_arr
-	var:rn_pp_target = {
-		every_character = {
-			limit = { is_country_leader = yes }
-			ROOT = { add_to_array = { rn_pp_char_arr = PREV } }
-		}
+	var:rn_pp_target = { rn_ruler_get = yes }
+	if = {
+		limit = { check_variable = { temp_var:rn_ruler > 0 } }
+		add_to_array = { rn_pp_char_arr = temp_var:rn_ruler }
 	}
 	rn_pp_catalog = yes
 	set_variable = { rn_pp_init = 0 }
 	clr_country_flag = rn_pp_has_layer
-	var:rn_pp_target = {
-		every_character = {
-			limit = { is_country_leader = yes is_in_array = { array = ROOT.rn_pp_char_arr value = THIS } }
+	rn_pp_pinned_ruler = yes
+	if = {
+		limit = { check_variable = { temp_var:rn_pp_ruler > 0 } }
+		var:rn_pp_ruler = {
 			if = { limit = { has_variable = capie_pt_ver } ROOT = { set_country_flag = rn_pp_has_layer } }
 			if = {
 				limit = { has_variable = capie_pt_ver has_variable = rn_pt_idx check_variable = { rn_pt_cat = temp_var:rn_pp_cat } }
@@ -378,14 +396,12 @@ rn_pp_rights = {
 		set_temp_variable = { rn_cv1_err = 20 }
 	}
 	if = {
-		limit = {
-			check_variable = { temp_var:rn_cv1_err = 0 }
-			OR = {
-				NOT = { check_variable = { rn_pp_char_arr^num = 1 } }
-				NOT = { var:rn_pp_target = { any_character = { is_country_leader = yes is_in_array = { array = ROOT.rn_pp_char_arr value = THIS } } } }
-			}
+		limit = { check_variable = { temp_var:rn_cv1_err = 0 } }
+		rn_pp_pinned_ruler = yes
+		if = {
+			limit = { NOT = { check_variable = { temp_var:rn_pp_ruler > 0 } } }
+			set_temp_variable = { rn_cv1_err = 18 }
 		}
-		set_temp_variable = { rn_cv1_err = 18 }
 	}
 }
 
@@ -455,11 +471,9 @@ rn_pp_apply = {
 	if = {
 		limit = { check_variable = { temp_var:rn_cv1_err = 0 } }
 		set_temp_variable = { rn_pt_in = rn_pp_sel }
+		rn_pp_pinned_ruler = yes
 		var:rn_pp_target = {
-			every_character = {
-				limit = { is_country_leader = yes is_in_array = { array = ROOT.rn_pp_char_arr value = THIS } }
-				rn_character_portrait_carrier_set = yes
-			}
+			if = { limit = { check_variable = { temp_var:rn_pp_ruler > 0 } } var:rn_pp_ruler = { rn_character_portrait_carrier_set = yes } }
 			rn_pp_cooldown_start = yes
 			rn_country_portrait_commit = yes
 		}
@@ -480,11 +494,9 @@ rn_pp_reset = {
 	}
 	if = {
 		limit = { check_variable = { temp_var:rn_cv1_err = 0 } has_country_flag = rn_pp_has_layer }
+		rn_pp_pinned_ruler = yes
 		var:rn_pp_target = {
-			every_character = {
-				limit = { is_country_leader = yes is_in_array = { array = ROOT.rn_pp_char_arr value = THIS } }
-				rn_character_portrait_carrier_clear = yes
-			}
+			if = { limit = { check_variable = { temp_var:rn_pp_ruler > 0 } } var:rn_pp_ruler = { rn_character_portrait_carrier_clear = yes } }
 			rn_pp_cooldown_start = yes
 			rn_country_portrait_commit = yes
 		}

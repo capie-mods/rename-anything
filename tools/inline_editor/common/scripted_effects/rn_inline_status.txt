@@ -9,6 +9,8 @@
 # -3 caption counter at its limit); reopening does not help. -1 stays the plain stale code 8.
 # 19 = CAPIE stopped (command epoch -4, CAPIE 1.7): after a fault CAPIE calls the game no more, or
 # capie_core.dll has no name layers; only a restart helps. An older CAPIE never sends -4.
+# 22 = no ruling leader (rn_ip_status_record_open after the leader Open; shown on the launcher,
+# because the editor stays closed).
 # rn_ip_status_why (display only) names the problem of a code-1 field for the status line:
 # 1 empty, 2 too long, 3 character the game cannot show; absent = the bridge sent no reason.
 
@@ -16,6 +18,15 @@ rn_ip_status_clear = {
 	clear_variable = rn_ip_status_err
 	clear_variable = rn_ip_status_field
 	clear_variable = rn_ip_status_why
+}
+
+# After the leader Open (and rn_ip_status_clear): temp rn_ip_leader_open_err 22 = no ruling leader
+# (country_leader unset), so the editor did not open. The launcher shows this status line.
+rn_ip_status_record_open = {
+	if = {
+		limit = { check_variable = { temp_var:rn_ip_leader_open_err = 22 } }
+		set_variable = { rn_ip_status_err = 22 }
+	}
 }
 
 # Reason of a native ok=0 field. Optional bridge temps rn_native_err / rn_nativeb_err carry the

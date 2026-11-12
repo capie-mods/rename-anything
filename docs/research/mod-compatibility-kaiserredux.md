@@ -224,6 +224,7 @@ Effect:
 - Every row of the Characters list shows the unknown portrait (value 0).
 - The list itself works, because it is built with `every_character` (`mod/common/scripted_effects/rename_anything_effects.txt:72-78`), which is scope-based.
 - Leader renaming and the portrait layer work on KRX characters, because both are character-scope.
+- Correction (RA 0.5.0, from a save): KRX creates a ruler with one `create_country_leader` per ideology, all with the same name, so several characters share one token. The country's character manager is keyed by token, so `every_character`/`any_character` see one of them, often not the ruler, and `is_country_leader` is false for it: the leader pencil did nothing ("RN inline leader Open rejected: current candidates 0"). RA now reads the ruler from the country value `country_leader` (`rn_ruler_get` in `tools/inline_editor/common/scripted_effects/rn_inline_leader.txt`). Remaining limit: `set_character_name` renames only the ruling duplicate; after an ideology change another duplicate rules with the old name.
 
 ### 1.6 Flags: the catalog is vanilla artwork; KRX's flags are not offered
 

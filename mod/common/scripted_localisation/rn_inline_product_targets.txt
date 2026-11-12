@@ -61,7 +61,7 @@ defined_text = {
 }
 
 # Status line of the leader and country editors (display only): hint, CAPIE missing, cause-coded
-# refusals (CAPIE stopped included), cooldown,
+# refusals (CAPIE stopped included), no ruling leader (leader launcher only), cooldown,
 # stale editor (guard errors 7..10), then the field error with its reason when known.
 defined_text = {
 	name = RN_IP_STATUS
@@ -71,6 +71,7 @@ defined_text = {
 	text = { trigger = { check_variable = { rn_ip_status_err = 14 } } localization_key = RN_IP_ERR_RENAME_LIMIT }
 	text = { trigger = { check_variable = { rn_ip_status_err = 19 } } localization_key = RN_IP_ERR_CAPIE_STOPPED }
 	text = { trigger = { check_variable = { rn_ip_status_err = 21 } } localization_key = RN_FEATURE_OFF_STATUS }
+	text = { trigger = { check_variable = { rn_ip_status_err = 22 } } localization_key = RN_IP_ERR_NO_RULER }
 	text = { trigger = { check_variable = { rn_ip_status_err = 11 } has_country_flag = rn_ip_leader_open } localization_key = RN_IP_ERR_CD_LEADER }
 	text = { trigger = { check_variable = { rn_ip_status_err = 11 } } localization_key = RN_IP_ERR_CD_COUNTRY }
 	text = { trigger = { check_variable = { rn_ip_status_err > 6 } } localization_key = RN_IP_ERR_STALE }

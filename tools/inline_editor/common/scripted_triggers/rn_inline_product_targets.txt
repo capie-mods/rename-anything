@@ -18,3 +18,11 @@ OR = { check_variable = { rn_ip_party_group = 1 } check_variable = { rn_ip_party
 rn_ipp_party_pinned_rules = {
 OR = { AND = { check_variable = { rn_ip_party_group = 1 } has_government = democratic } AND = { check_variable = { rn_ip_party_group = 2 } has_government = communism } AND = { check_variable = { rn_ip_party_group = 3 } has_government = fascism } AND = { check_variable = { rn_ip_party_group = 4 } has_government = neutrality } }
 }
+
+# Leader editor: the single pin is still the country's ruler. The ruler is the country value
+# country_leader (as the Apply guard reads it; a KaiserreduX ruler that shares its token with other
+# characters is missing from every_character), compared by value: a pin that died is never a scope.
+rn_ip_leader_pin_rules = {
+	set_temp_variable = { rn_ip_leader_now = country_leader }
+	is_in_array = { array = rn_ip_leader_target value = temp_var:rn_ip_leader_now }
+}

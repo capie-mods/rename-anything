@@ -87,3 +87,4 @@
  RN_IP_ERR_NO_COUNTER:0 "§RMod version does not match CAPIE. Update the mod. Nothing was changed.§!"
  RN_IP_ERR_RENAME_LIMIT:0 "§RLimit of 999 renames reached here in this campaign. Nothing was changed.§!"
  RN_IP_ERR_CAPIE_STOPPED:0 "§RCAPIE stopped after an error. Save, then restart the game.§!"
+ RN_IP_ERR_NO_RULER:0 "§RThis country has no ruling leader to rename.§!"

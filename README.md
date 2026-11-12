@@ -287,6 +287,12 @@ Characters list then shows each character's own portrait, drawn by the game (to 
 the game). Before CAPIE 1.7 the base game's lists stay as above, and in a total conversion the
 pickers and the Cities tab say that CAPIE 1.7 is needed for that mod's flags, leaders and cities.
 
+**Renaming the leader in KaiserreduX.** Some mods create a ruler once per ideology with the same
+name (KaiserreduX and submods such as "Miracles on Vistula"), so several characters share one ID.
+The pencil renames the character that rules now. When the ideology changes, another of those
+characters rules, with the old name; rename it again then. If the country has no ruling leader,
+the pencil says so and does nothing.
+
 ## Development
 
 ```powershell

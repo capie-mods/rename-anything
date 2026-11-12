@@ -45,6 +45,9 @@ SUBJECT_TAG = "SUB"
 ERR_FIELD = 1
 """rn_cv1_err: a field rejected by the encoder (validator code 1)."""
 
+SUBJECT_RULER = Decimal(7001)
+"""The subject's ruler as the character value ``country_leader`` returns (a positive ID)."""
+
 ERR_ALPHABET = 5
 """rn_cv1_err: a code outside Rename Anything's 84-code alphabet (validator code 5)."""
 
@@ -365,8 +368,8 @@ SCRIPTED_TRIGGERS = {
 """Source scripted triggers the VM evaluates from their parse trees."""
 
 
-SPECIAL_EFFECTS = {"news_event", "random_list", "drop_cosmetic_tag", "every_character"}
-"""Effects CapieVM runs itself (every_character only inside the subject scope)."""
+SPECIAL_EFFECTS = {"news_event", "random_list", "drop_cosmetic_tag", "var:rn_ruler"}
+"""Effects CapieVM runs itself (``var:rn_ruler``: the character scope of a country's ruler)."""
 
 
 class CapieVM(ProductVM):
@@ -402,8 +405,15 @@ class CapieVM(ProductVM):
             "flags": set(),
             "arrays": {},
             "government": "fascism",
+            "ruler": SUBJECT_RULER,
         }
         self.in_subject: bool = False
+        self.own_ruler: Decimal = Decimal(0)
+        """The player's ruler (``country_leader`` in ROOT's scope); 0 for none."""
+        self.character: Decimal | None = None
+        """The character scope entered with ``var:rn_ruler``, or None in a country scope."""
+        self.renamed: list[Decimal] = []
+        """Characters a ``set_character_name`` request was made in, in order."""
         self.rule = "RN_RIGHTS_SUBJECTS"
         self.events: list[tuple[str, str]] = []
         self.roll = 0
@@ -488,6 +498,46 @@ class CapieVM(ProductVM):
             return bool(self.in_subject and self.subject["is_subject"])
         return None
 
+    def _ruler(self) -> Decimal:
+        """Return ``country_leader`` of the current country scope.
+
+        Returns:
+            The ruler's character value, or 0 when the country has none.
+        """
+        return Decimal(self.subject["ruler"]) if self.in_subject else self.own_ruler
+
+    @override
+    def value(self, token: str) -> Any:
+        """Resolve ``country_leader`` in the current country scope; defer the rest.
+
+        Args:
+            token: Script value.
+
+        Returns:
+            The value.
+        """
+        if token == "country_leader":  # noqa: S105 - a script value, not a secret
+            assert self.character is None, "country_leader in a character scope"
+            return self._ruler()
+        return super().value(token)
+
+    def _character(self, call: Any) -> Any:  # noqa: ANN401 - result of the wrapped call
+        """Run ``call`` in the character scope ``var:rn_ruler``.
+
+        Args:
+            call: Callable without arguments.
+
+        Returns:
+            Its result.
+        """
+        ruler = self.value("temp_var:rn_ruler")
+        assert ruler > 0, "var:rn_ruler scope of an unset character (the game logs it)"
+        outer, self.character = self.character, ruler
+        try:
+            return call()
+        finally:
+            self.character = outer
+
     @override
     def condition(self, nodes: list[Any]) -> bool:
         """Evaluate triggers, with the subject scope and its country triggers.
@@ -500,10 +550,15 @@ class CapieVM(ProductVM):
         """
         for node in nodes:
             key, _, value = node
-            if self._in_scope(key):
+            if key == "var:rn_ruler":
+                answer = self._character(lambda v=value: self.condition(v))
+            elif self._in_scope(key):
                 answer = self._scoped(lambda v=value: self.condition(v))
             elif key == "ROOT":
                 answer = self.condition(value)
+            elif key == "is_country_leader":
+                assert self.character is not None, "is_country_leader outside a character scope"
+                answer = (self.character == self._ruler()) == (value == "yes")
             elif key in SCRIPTED_TRIGGERS:
                 answer = self.condition(self.triggers[key]) == (value == "yes")
             else:
@@ -562,10 +617,10 @@ class CapieVM(ProductVM):
         elif key == "drop_cosmetic_tag":
             assert value == "yes", value
             self.requests.append([("drop_cosmetic_tag", "=", self.tag)])
-        elif key == "every_character" and self.in_subject:
-            limit = get(value, "limit")
-            assert limit == [("is_country_leader", "=", "yes")], limit
-            self.execute([n for n in value if n[0] != "limit"])
+        elif key == "var:rn_ruler":
+            before = len(self.requests)
+            self._character(lambda v=value: self.execute(v))
+            self.renamed.extend([self.value("temp_var:rn_ruler")] * (len(self.requests) - before))
         elif self._in_scope(key):
             self._scoped(lambda v=value: self.execute(v))
         else:
@@ -744,7 +799,15 @@ def run_subject_apply(ctx: Context) -> int:
     vm.run(APPLY[2])
     assert vm.temp["rn_cv1_err"] == 0
     assert get(vm.requests[0], "set_character_name") == "Jan Żółć"
+    assert vm.renamed == [SUBJECT_RULER], "the subject's country_leader, in its own scope"
     assert "rn_ip_cd_leader_until" in vm.subject["persistent"]
+    cases += 1
+    # A subject without a ruler: no setter and no scope into an unset character.
+    vm = _case(ctx, kind=2, names=("Jan Żółć",))
+    vm.subject["ruler"] = Decimal(0)
+    vm.run(APPLY[2])
+    assert not vm.requests
+    assert not vm.renamed
     cases += 1
     for government in ("democratic", "communism", "fascism", "neutrality"):
         vm = _case(ctx, kind=3, names=("PZP", "Partia Zmiany Pól"))

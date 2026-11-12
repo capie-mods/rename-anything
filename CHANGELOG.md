@@ -39,6 +39,13 @@ turns the section of the version in `mod/descriptor.mod` into the Workshop chang
 - When CAPIE has stopped after an error, every editor now says "CAPIE stopped after an error.
   Save, then restart the game." instead of asking you to open the editor again, which could not
   help. Needs CAPIE 1.7; with an older CAPIE you see the old message.
+- Fixed: in KaiserreduX and its submods (such as "Miracles on Vistula") the leader pencil did
+  nothing. These mods create the ruler once per ideology with the same name, and the mod looked
+  for the ruler among characters where the game lists only one of them. The leader editor, the
+  portrait picker, a subject's leader and the Characters list now take the ruler the game shows.
+  Limit: the rename applies to the character that rules now; after a change of ideology another
+  of those characters rules with the old name, so rename it again. A country without a ruling
+  leader now says so on the pencil instead of doing nothing.
 
 ## [0.3.0] - 2026-11-01
 

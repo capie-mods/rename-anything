@@ -21,13 +21,17 @@ scripted_gui = {
 					rn_ip_status_clear = yes
 				}
 				else = {
-					rn_inline_leader_open = yes
+					# Clear first, then record: status 22 when the country has no ruling leader.
 					rn_ip_status_clear = yes
+					rn_inline_leader_open = yes
+					rn_ip_status_record_open = yes
 				}
 			}
 		}
 		triggers = {
 			rn_ip_leader_rev_visible = { always = no }
+			# The editor did not open: the country has no ruling leader (status 22 from Open).
+			rn_ip_leader_no_ruler_visible = { check_variable = { rn_ip_status_err = 22 } }
 			rn_ip_leader_open_click_enabled = { tag = ROOT is_ai = no NOT = { has_country_flag = rn_ip_leader_open } NOT = { has_country_flag = rn_open } NOT = { has_country_flag = rn_input } NOT = { has_country_flag = rn_ip_country_open } NOT = { has_country_flag = rn_ip_party_neutrality_open } NOT = { AND = { OR = { rn_ip_cooldown_active_leader = yes rn_feature_leader_off = yes } OR = { rn_pp_cooldown_active = yes NOT = { rn_pp_own_allowed = yes } } } } }
 		}
 	}
@@ -71,11 +75,8 @@ scripted_gui = {
 				has_variable = rn_ip_leader_identity
 				check_variable = { rn_ip_leader_target^num = 1 }
 				is_in_array = { array = rn_ip_leader_target value = rn_ip_leader_identity }
-				# COUNTRY iterator rechecks that the pinned character is our active ruler.
-				any_character = {
-					is_country_leader = yes
-					is_in_array = { array = ROOT.rn_ip_leader_target value = THIS }
-				}
+				# The pin is still our ruler (country_leader, as the Apply guard reads it).
+				rn_ip_leader_pin_rules = yes
 			}
 			rn_ip_leader_cancel_click_enabled = { tag = ROOT is_ai = no has_country_flag = rn_ip_leader_open }
 			rn_ip_leader_tab_name_click_enabled = { tag = ROOT is_ai = no always = no }

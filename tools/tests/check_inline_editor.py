@@ -103,6 +103,7 @@ from inline_checks.generated import (  # noqa: E402
     check_native_names,
     check_voice,
 )
+from inline_checks.leader_cases import run_leader_cases, run_leader_mutation  # noqa: E402
 from inline_checks.loading import load_context, load_source  # noqa: E402
 from inline_checks.mutations import run_mutations  # noqa: E402
 from inline_checks.portrait_cases import (  # noqa: E402
@@ -182,8 +183,10 @@ def main() -> int:
         "caption_counter_cases": run_caption_counter(ctx, politics),
         "cooldown_cases": run_cooldown(ctx),
         "rejection_cases": run_rejections(ctx),
+        "leader_cases": run_leader_cases(effects, models, triggers, locs),
     }
     run_missing_late_guard(ctx)
+    run_leader_mutation(effects, models, triggers, locs)
     rejected = run_mutations(effects, models, gui, triggers, locs)
     summary = {
         "blockers": [],

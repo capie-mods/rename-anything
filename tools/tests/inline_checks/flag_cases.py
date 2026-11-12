@@ -253,6 +253,14 @@ class Nation:
     leader: bool = False
     """A character that leads its country."""
 
+    ruler: str | None = None
+    """For a country: the character ``country_leader`` returns when it is not in ``characters``.
+
+    KaiserreduX gives one token to several characters (``create_country_leader`` per ideology);
+    the country's character list then holds one of them, often not the ruler. Without it the
+    ruler is the first of ``characters`` with ``leader`` set; no such character gives 0.
+    """
+
     state_id: int = 0
     """For the VM's state scope (``every_state``): the state ID."""
 
@@ -406,7 +414,8 @@ class FlagVM:
             assert lord is not None, "overlord scope of an independent country"
             return lord
         if key.startswith("var:"):
-            value = self.here.vars.get(key[4:])
+            # As in the game, var:<name> also reaches a temp variable (vanilla france.txt).
+            value = self.temp.get(key[4:], self.here.vars.get(key[4:]))
             assert isinstance(value, Ref), ("var scope", key, value)
             return value.tag
         if TAG_LITERAL.fullmatch(key) and key in self.nations:
@@ -426,6 +435,8 @@ class FlagVM:
             return Decimal(token)
         if token in {"global.num_days", "global.date"}:
             return Decimal(VM_TODAY)
+        if token == "country_leader":  # noqa: S105 - a script value, not a secret
+            return self.country_leader()
         scope = self.scope_of(token)
         if scope is not None:
             return Ref(scope)
@@ -450,6 +461,18 @@ class FlagVM:
         if token in self.temp:
             return self.temp[token]
         return self.here.vars.get(token, Decimal(0))
+
+    def country_leader(self) -> Any:  # noqa: ANN401 - Ref or Decimal
+        """Return the value ``country_leader`` of the current country.
+
+        Returns:
+            The ruler as a :class:`Ref`, or 0 when the country has none.
+        """
+        here = self.here
+        if here.ruler is not None:
+            return Ref(here.ruler)
+        tag = next((c for c in here.characters if self.nations[c].leader), None)
+        return Ref(tag) if tag is not None else Decimal(0)
 
     def array(self, name: str) -> list[Any]:
         """Return an array of the current scope or of a scoped name (``ROOT.x``).
@@ -509,6 +532,8 @@ class FlagVM:
         a, b = self.value(lhs), self.value(rhs)
         if op == "=":
             return bool(a == b)
+        # A scope value (country or character) is a positive ID in the game; 0 means unset.
+        a, b = (Decimal(1) if isinstance(v, Ref) else v for v in (a, b))
         assert isinstance(a, Decimal), lhs
         assert isinstance(b, Decimal), rhs
         return a < b if op == "<" else a > b

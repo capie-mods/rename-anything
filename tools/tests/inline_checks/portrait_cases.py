@@ -73,7 +73,10 @@ def check_portrait_structure(models: dict[str, Any]) -> None:  # noqa: C901, PLR
             per_mod[match[1]] = per_mod.get(match[1], 0) + 1
     assert all(n <= MAX_EDITORS_PER_MOD for n in per_mod.values()), per_mod
     daily = (MOD / "common" / "on_actions" / "rn_portrait_on_actions.txt").read_text("utf-8")
-    assert "any_character = { is_country_leader = yes has_variable = capie_pt_ver }" in daily
+    # The ruler from country_leader, not from the character list (duplicate-token rulers).
+    assert "rn_ruler_get = yes" in daily
+    assert "var:rn_ruler = { has_variable = capie_pt_ver }" in daily
+    assert "any_character" not in daily
     assert "set_variable = { capie_pt_rev = 1 }" in daily, "daily commit (CONTRACT 18)"
     windows = _windows()
     effects = {
@@ -400,6 +403,41 @@ def run_portrait_picker(inp: PortraitInputs) -> int:  # noqa: PLR0915 - one scen
     vm.run("rn_pp_open_own")
     assert "rn_pp_open_own" not in vm.nations[own].flags, "no opening while switched off"
     cases += 4
+
+    # KaiserreduX: the ruler shares its token with other characters, so the country's character
+    # list holds a non-ruling one; country_leader still returns the ruler, who gets the layer.
+    vm = inp.vm(own, sub)
+    vm.nations[f"c_{own}"].leader = False
+    vm.nation(f"r_{own}", leader=True)
+    vm.nations[own].ruler = f"r_{own}"
+    vm.temp = {}
+    vm.run("rn_pp_open_own")
+    assert vm.nations[own].arrays["rn_pp_char_arr"] == [Ref(f"r_{own}")], "the ruler is pinned"
+    assert _apply(vm, own_leader) == 0
+    assert vm.nations[f"r_{own}"].vars["capie_pt_ver"] == 1
+    assert "capie_pt_ver" not in vm.nations[f"c_{own}"].vars, "not the listed namesake"
+    # No ruler at all: nothing is pinned, Apply stops at 18 and nothing logs (no unset scope).
+    vm = inp.vm(own, sub)
+    vm.nations[f"c_{own}"].leader = False
+    vm.temp = {}
+    vm.run("rn_pp_open_own")
+    assert vm.nations[own].arrays["rn_pp_char_arr"] == []
+    assert _apply(vm, own_leader) == ERR["leader"]
+    cases += 2
+    # The daily commit (CONTRACT 18) finds the layer on such a ruler too, and skips no ruler.
+    daily = parse((MOD / "common" / "on_actions" / "rn_portrait_on_actions.txt").read_text("utf-8"))
+    effect = get(get(get(daily, "on_actions"), "on_daily"), "effect")
+    for ruler, layer in ((f"r_{own}", True), (f"r_{own}", False), (None, False)):
+        vm = inp.vm(own, sub)
+        vm.nations[f"c_{own}"].vars["capie_pt_ver"] = Decimal(1)  # the namesake's layer counts not
+        vm.nations[f"c_{own}"].leader = False
+        if ruler is not None:
+            vm.nation(ruler, leader=True, vars={"capie_pt_ver": Decimal(1)} if layer else {})
+            vm.nations[own].ruler = ruler
+        vm.temp = {}
+        vm.execute(effect)
+        assert ("capie_pt_rev" in vm.nations[own].vars) == layer, (ruler, layer)
+        cases += 1
 
     # Subjects: who may change a subject leader's portrait.
     for rule, overlord_ok, subject_ok in (

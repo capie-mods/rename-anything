@@ -20,6 +20,9 @@ from inline_checks.constants import (
 )
 from inline_checks.tree import get, walk, xy
 
+NO_RULER = "rn_ip_leader_no_ruler"
+"""Launcher's status line for 22 (no ruling leader): the editor did not open."""
+
 
 def button_rect(body: list[Any], ox: int, oy: int) -> Rect:
     """Return the drawn rectangle of a button.
@@ -93,7 +96,8 @@ def rectangles(gui: list[Any]) -> dict[str, Rect]:
         # Field frames (rn_ipc_/rn_ipl_/rn_ipp_) are nested windows; they are measured
         # relative to their editor below, not as top-level windows.
         frame = name.startswith(("rn_ipc_", "rn_ipl_", "rn_ipp_"))
-        if not name.startswith("rn_ip") or frame or name == "rn_ip_subject_window":
+        nested = frame or name == NO_RULER  # measured relative to its window below
+        if not name.startswith("rn_ip") or nested or name == "rn_ip_subject_window":
             continue
         ox, oy = xy(win)
         w, h = xy(win, "size")
@@ -109,6 +113,10 @@ def rectangles(gui: list[Any]) -> dict[str, Rect]:
                     assert get(body, "font") == "hoi_18", get(body, "name")
                     assert ("ignore_enter", "=", "yes") in body, get(body, "name")
                     assert ew >= MAX_NAME * FONT_WIDEST[get(body, "font")], get(body, "name")
+                elif get(body, "name") == NO_RULER:
+                    # The launcher's status line for 22 has the editor's own background.
+                    sprite = get(get(body, "background"), "quadTextureSprite")
+                    assert sprite == "GFX_generic_bg2"
                 else:
                     sprite = get(get(body, "background"), "spriteType")
                     assert sprite == "GFX_tiles_dark_area_cut_8"
@@ -255,6 +263,9 @@ def geometry_audit(gui: list[Any]) -> None:
     assert disjoint(leader_pencil, LEADER_NAME)
     assert leader_pencil[3] <= LEADER_NAME[1]
     assert inside(leader_pencil, rects["rn_ip_leader_launcher_window"])
+    # Status 22 (no ruling leader) shows where the editor would open, never on the pencil.
+    assert inside(rects[NO_RULER], rects["rn_ip_leader_window"])
+    assert disjoint(rects[NO_RULER], leader_pencil)
     party_pencil = rects["rn_ip_party_neutrality_open"]
     assert inside(party_pencil, RULING_PARTY_INFO)
     assert party_pencil[2] < PIE_CHART_X

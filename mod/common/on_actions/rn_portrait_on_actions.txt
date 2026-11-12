@@ -4,11 +4,15 @@
 on_actions = {
 	on_daily = {
 		effect = {
+			# The ruler from country_leader: a character list can miss a ruler that shares
+			# its token with other characters (KaiserreduX's create_country_leader).
+			rn_ruler_get = yes
 			if = {
-				limit = {
-					any_character = { is_country_leader = yes has_variable = capie_pt_ver }
+				limit = { check_variable = { temp_var:rn_ruler > 0 } }
+				if = {
+					limit = { var:rn_ruler = { has_variable = capie_pt_ver } }
+					set_variable = { capie_pt_rev = 1 }
 				}
-				set_variable = { capie_pt_rev = 1 }
 			}
 			if = { limit = { is_ai = no has_country_flag = rn_pp_open_own } add_to_variable = { rn_pp_dirty = 1 } }
 		}

@@ -87,3 +87,4 @@
  RN_IP_ERR_NO_COUNTER:0 "§RWersja moda nie pasuje do CAPIE. Zaktualizuj mod. Nic nie zmieniono.§!"
  RN_IP_ERR_RENAME_LIMIT:0 "§RW tej kampanii osiągnięto tu limit 999 zmian nazwy. Nic nie zmieniono.§!"
  RN_IP_ERR_CAPIE_STOPPED:0 "§RCAPIE zatrzymało się po błędzie. Zapisz grę, a potem uruchom ją ponownie.§!"
+ RN_IP_ERR_NO_RULER:0 "§RTen kraj nie ma rządzącego przywódcy, którego nazwę można zmienić.§!"

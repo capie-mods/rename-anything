@@ -73,11 +73,15 @@ rn_refresh_lists = {
 
 # Characters only (leader first). A character Apply needs just this to recheck that its
 # target still belongs to the player; the state list is rebuilt on Open and on every tab switch.
+# The leader comes from country_leader (rn_ruler_get): a total conversion such as KaiserreduX can
+# give one token to several characters, and every_character then lists one of them, often not the
+# ruler. The rest are every character that does not rule (is_country_leader is per character).
 rn_refresh_chars = {
 	clear_array = rn_chars_all
-	every_character = {
-		limit = { is_country_leader = yes }
-		ROOT = { add_to_array = { rn_chars_all = PREV } }
+	rn_ruler_get = yes
+	if = {
+		limit = { check_variable = { temp_var:rn_ruler > 0 } }
+		ROOT = { add_to_array = { rn_chars_all = temp_var:rn_ruler } }
 	}
 	every_character = {
 		limit = { is_country_leader = no }
@@ -355,9 +359,10 @@ rn_target_state = { # PREV = state
 
 rn_target_leader = {
 	clear_array = rn_tchar
-	every_character = {
-		limit = { is_country_leader = yes }
-		ROOT = { add_to_array = { rn_tchar = PREV } }
+	rn_ruler_get = yes # the ruler from country_leader, see rn_refresh_chars
+	if = {
+		limit = { check_variable = { temp_var:rn_ruler > 0 } }
+		ROOT = { add_to_array = { rn_tchar = temp_var:rn_ruler } }
 	}
 	if = {
 		limit = { check_variable = { rn_tchar^num > 0 } NOT = { rn_feature_leader_off = yes } }
