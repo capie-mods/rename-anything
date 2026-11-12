@@ -382,6 +382,12 @@ def gfx(catalog: FlagCatalog) -> str:
 def _resolve_chain(catalog: FlagCatalog, keys: Iterable[str], trigger: str) -> list[str]:
     """Return one ``else_if`` per key: the game's ideology variant, else the bare key.
 
+    The ideology test of a key is a ``meta_effect`` whose ``has_government`` takes the group as a
+    parameter: a total conversion such as KaiserreduX has other ideology groups, and a plain
+    ``has_government = democratic`` is an error.log line ("invalid database object") for each
+    of the about 700 tests when the file loads. A ``meta_effect`` is read only when it runs, which
+    is only in the base game's world (the chain is behind the safe-mode branch).
+
     Args:
         catalog: The catalog.
         keys: Cosmetic tags or tags, in output order.
@@ -398,15 +404,18 @@ def _resolve_chain(catalog: FlagCatalog, keys: Iterable[str], trigger: str) -> l
         if not variants and bare is None:
             continue
         parts = []
-        for j, (ideology, n) in enumerate(variants):
+        for j, (_, n) in enumerate(variants):
             word = "if" if j == 0 else "else_if"
             parts.append(
-                f"{word} = {{ limit = {{ has_government = {ideology} }} "
+                f"{word} = {{ limit = {{ has_government = [G{j}] }} "
                 f"set_temp_variable = {{ rn_fp_res = {n} }} }}"
             )
         if bare is not None:
             body = f"set_temp_variable = {{ rn_fp_res = {bare} }}"
             parts.append(f"else = {{ {body} }}" if variants else body)
+        if variants:
+            params = " ".join(f'G{j} = "{ideology}"' for j, (ideology, _) in enumerate(variants))
+            parts = [f"meta_effect = {{ text = {{ {' '.join(parts)} }} {params} }}"]
         word = "if" if not out else "else_if"
         out.append(f"\t{word} = {{ limit = {{ {trigger} = {key} }} {' '.join(parts)} }}\n")
     return out

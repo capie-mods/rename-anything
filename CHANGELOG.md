@@ -46,6 +46,8 @@ turns the section of the version in `mod/descriptor.mod` into the Workshop chang
   Limit: the rename applies to the character that rules now; after a change of ideology another
   of those characters rules with the old name, so rename it again. A country without a ruling
   leader now says so on the pencil instead of doing nothing.
+- No more error log lines for the flag list's ideology checks in a total conversion with its own
+  ideologies (KaiserreduX logged about 4,000).
 
 ## [0.3.0] - 2026-11-01
 

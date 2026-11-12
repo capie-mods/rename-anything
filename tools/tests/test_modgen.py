@@ -554,3 +554,17 @@ def test_host_switches_cover_every_feature() -> None:
     assert "\tdesc =" not in rules.replace("\t\tdesc =", "")
     assert "Host wyłączył tę opcję w tej grze." in polish
     assert "The host has turned this off for this game." in english
+
+
+def test_flag_catalog_names_no_ideology_group_outside_a_meta_effect() -> None:
+    """A total conversion has other ideology groups: no ``has_government`` of a group at load.
+
+    KaiserreduX logged "invalid database object" about 4000 times for the flag catalog's plain
+    ``has_government = democratic`` tests. They are ``meta_effect`` parameters now.
+    """
+    catalog = (MOD / "common" / "scripted_effects" / "rn_flag_catalog.txt").read_text("utf-8")
+    tests = catalog.count("has_government")
+    assert tests > 0
+    assert catalog.count("has_government = [G") == tests
+    for group in ("democratic", "communism", "fascism", "neutrality"):
+        assert f"has_government = {group}" not in catalog

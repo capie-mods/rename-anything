@@ -659,7 +659,9 @@ class FlagVM:
 
         text = sub(get(value, "text"))
         for key, _, _ in text:
-            assert self.scope_of(key) is not None, ("meta_effect scope", key)
+            # Tag scopes (the letter lists) or an ideology chain (the flag the game shows).
+            control = key in {"if", "else_if", "else"}
+            assert control or self.scope_of(key) is not None, ("meta_effect scope", key)
         self.execute(text)
 
     def write(self, name: str, value: Any) -> None:  # noqa: ANN401 - Decimal or Ref
