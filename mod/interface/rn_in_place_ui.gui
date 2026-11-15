@@ -38,25 +38,26 @@ guiTypes = {
 			clicksound = click_default
 			pdx_tooltip = "RN_IP_EDIT_LEADER"
 		}
-		# Status 22: the pencil found no ruling leader, so the editor did not open. Shown where the
-		# editor would be (over the leader_name plate 18,262), until the next click of an editor.
-		containerWindowType = {
-			name = "rn_ip_leader_no_ruler"
-			position = { x = -136 y = 20 }
-			size = { width = 420 height = 22 }
-			orientation = upper_left
-			clipping = no
-			background = { name = "Background" quadTextureSprite = "GFX_generic_bg2" }
-			instantTextboxType = {
-				name = "rn_ip_leader_no_ruler_text"
-				position = { x = 6 y = 4 }
-				font = "Arial12"
-				text = "[ROOT.RN_IP_STATUS]"
-				maxWidth = 408
-				maxHeight = 14
-				fixedsize = yes
-				alwaystransparent = yes
-			}
+	}
+	# Status 22: the pencil found no ruling leader, so the editor did not open. A top-level window with
+	# its own scripted GUI (a nested container did not take the launcher's visibility trigger in game and
+	# showed from the start). Shown where the editor would be, until the next click of an editor.
+	containerWindowType = {
+		name = "rn_ip_leader_no_ruler_window"
+		position = { x = 18 y = 262 }
+		size = { width = 420 height = 22 }
+		orientation = upper_left
+		clipping = no
+		background = { name = "Background" quadTextureSprite = "GFX_generic_bg2" }
+		instantTextboxType = {
+			name = "rn_ip_leader_no_ruler_text"
+			position = { x = 6 y = 4 }
+			font = "Arial12"
+			text = "[ROOT.RN_IP_STATUS]"
+			maxWidth = 408
+			maxHeight = 14
+			fixedsize = yes
+			alwaystransparent = yes
 		}
 	}
 	containerWindowType = {

@@ -145,7 +145,8 @@ class Leader:
         self.locs = locs
         self.launcher = models["rn_ip_leader_launcher_gui"]
         self.editor = models["rn_ip_leader_gui"]
-        self.no_ruler = get(get(self.launcher, "triggers"), "rn_ip_leader_no_ruler_visible")
+        # The status 22 line is its own top-level window; its window ``visible`` is the condition.
+        self.no_ruler = get(models["rn_ip_leader_no_ruler_gui"], "visible")
         self.enabled = get(get(self.editor, "triggers"), "rn_ip_leader_apply_click_enabled")
 
     def fresh(self, *listed: str, ruler: str | None) -> LeaderVM:
@@ -235,6 +236,15 @@ def _no_ruler(lead: Leader) -> int:
     assert vm.condition(lead.no_ruler), "the launcher shows status 22"
     assert lead.status(vm) == "RN_IP_ERR_NO_RULER"
     assert root.vars["rn_ip_epoch"] == EPOCH, "nothing opened"
+    # Another editor takes its place at once, and clearing the status hides the line.
+    root.flags.add("rn_pp_open_own")
+    assert not vm.condition(lead.no_ruler), "hidden while the portrait editor is open"
+    root.flags.discard("rn_pp_open_own")
+    assert vm.condition(lead.no_ruler)
+    vm.run("rn_ip_status_clear")
+    assert not vm.condition(lead.no_ruler), "hidden once the status is cleared"
+    vm.click(lead.launcher, "rn_ip_leader_open_click")
+    assert vm.condition(lead.no_ruler)
     vm.temp = {}
     vm.run("rn_refresh_chars")
     assert root.arrays["rn_chars_all"] == [Ref("POL_namesake")], "no ruler, no leader row"

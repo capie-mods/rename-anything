@@ -152,7 +152,7 @@ def _check_coupling_and_tooltips(texts: dict[str, dict[str, str]]) -> None:
     """
     buttons = _buttons()
     for model, body in _all_models().items():
-        for name, _, trigger in get(body, "triggers"):
+        for name, _, trigger in [t for k, _, v in body if k == "triggers" for t in v]:
             if not name.endswith("_click_enabled"):
                 continue
             keys = {k for k, _, _ in walk(trigger)}

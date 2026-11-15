@@ -21,6 +21,18 @@ from inline_checks.tree import get, named, success_if, then, tokens, walk, xy
 from modgen.features.cooldown import COOLDOWN_DAYS
 
 
+def own_triggers(body: list[Any]) -> list[Any]:
+    """Return the ``triggers`` block of a scripted GUI model, empty when it has none.
+
+    Args:
+        body: Scripted GUI model.
+
+    Returns:
+        The trigger nodes (the status 22 window has no triggers of its own).
+    """
+    return get(body, "triggers") if any(k == "triggers" for k, _, _ in body) else []
+
+
 def check_models(models: dict[str, Any], triggers: dict[str, Any]) -> dict[str, Any]:
     """Check the model set and the per-model guards of the politics editors.
 
@@ -33,6 +45,7 @@ def check_models(models: dict[str, Any], triggers: dict[str, Any]) -> dict[str, 
     """
     assert set(models) == {
         "rn_ip_leader_launcher_gui",
+        "rn_ip_leader_no_ruler_gui",
         "rn_ip_leader_gui",
         "rn_ip_party_neutrality_launcher_gui",
         "rn_ip_party_neutrality_gui",
@@ -51,7 +64,7 @@ def check_models(models: dict[str, Any], triggers: dict[str, Any]) -> dict[str, 
         assert get(body, "parent_window_token") == "politics_tab"
         assert get(body, "ai_enabled") == [("always", "=", "no")]
         assert ("rn_editor_bridge_available", "=", "yes") in get(body, "visible")
-        enabled = [v for k, _, v in get(body, "triggers") if k.endswith("_enabled")]
+        enabled = [v for k, _, v in own_triggers(body) if k.endswith("_enabled")]
         for branch in [get(body, "visible"), *enabled]:
             resolved = (
                 triggers["rn_ipp_party_target_matches"]
@@ -61,7 +74,7 @@ def check_models(models: dict[str, Any], triggers: dict[str, Any]) -> dict[str, 
             assert ("tag", "=", "ROOT") in resolved, ("own country guard", name)
             assert ("is_ai", "=", "no") in resolved, ("own country guard", name)
             assert not any(v == "POL" for _, _, v in walk(branch)), name
-        for key, _, trig in get(body, "triggers"):
+        for key, _, trig in own_triggers(body):
             if key.endswith("_apply_click_enabled"):
                 symbols = tokens(trig) | {k for k, _, _ in walk(trig)}
                 assert not any("temp_var:" in v or "rn_native_" in v for v in symbols)
@@ -419,12 +432,13 @@ def check_status(
     for name, body in triggers.items():
         assert not any("rn_ip_status_" in str(n) for n in walk(body)), name
     for name, body in models.items():
-        for key, _, trig in get(body, "triggers"):
-            if key == "rn_ip_leader_no_ruler_visible":
-                # Display only: the launcher's line for status 22 (no ruling leader).
-                assert trig == [("check_variable", "=", [("rn_ip_status_err", "=", "22")])]
-                continue
+        for key, _, trig in own_triggers(body):
             assert not any("rn_ip_status_" in str(n) for n in walk(trig)), (name, key)
+        if name == "rn_ip_leader_no_ruler_gui":
+            # Display only: the status 22 window (no ruling leader) shows at that status.
+            vis = get(body, "visible")
+            assert ("check_variable", "=", [("rn_ip_status_err", "=", "22")]) in vis
+            assert get(body, "window_name") == "rn_ip_leader_no_ruler_window"
 
 
 MATCHES = ("rn_ipp_party_target_matches", "=", "yes")

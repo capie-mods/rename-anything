@@ -30,10 +30,18 @@ scripted_gui = {
 		}
 		triggers = {
 			rn_ip_leader_rev_visible = { always = no }
-			# The editor did not open: the country has no ruling leader (status 22 from Open).
-			rn_ip_leader_no_ruler_visible = { check_variable = { rn_ip_status_err = 22 } }
 			rn_ip_leader_open_click_enabled = { tag = ROOT is_ai = no NOT = { has_country_flag = rn_ip_leader_open } NOT = { has_country_flag = rn_open } NOT = { has_country_flag = rn_input } NOT = { has_country_flag = rn_ip_country_open } NOT = { has_country_flag = rn_ip_party_neutrality_open } NOT = { AND = { OR = { rn_ip_cooldown_active_leader = yes rn_feature_leader_off = yes } OR = { rn_pp_cooldown_active = yes NOT = { rn_pp_own_allowed = yes } } } } }
 		}
+	}
+	# Status 22 line (the editor did not open: no ruling leader). Own top-level window and scripted GUI:
+	# a trigger on a container nested in the launcher was not applied in game. Same guards as the
+	# launcher, so it hides while any editor is open; the next open click clears the status.
+	rn_ip_leader_no_ruler_gui = {
+		context_type = player_context
+		parent_window_token = politics_tab
+		window_name = "rn_ip_leader_no_ruler_window"
+		visible = { tag = ROOT is_ai = no rn_editor_bridge_available = yes check_variable = { rn_ip_status_err = 22 } NOT = { has_country_flag = rn_ip_leader_open } NOT = { has_country_flag = rn_pp_open_own } NOT = { has_country_flag = rn_ip_party_neutrality_open } NOT = { has_country_flag = rn_open } NOT = { has_country_flag = rn_input } }
+		ai_enabled = { always = no }
 	}
 	rn_ip_leader_gui = {
 		context_type = player_context
