@@ -6,13 +6,16 @@ Click the pencil next to a name, type a new one and press Enter. You rename your
 
 Built on CAPIE (Cyprian's API Extender).
 
-[b]Pre-release.[/b] Tested in single player on HOI4 1.19.4.1 with development builds.
+[b]Pre-release.[/b] Tested in single player on HOI4 1.19.5.0 with CAPIE 1.7.1.
 
 [h2]What's new[/h2]
 [list]
-[*]New in 0.3.0, needs CAPIE 1.6: change your country's map colour. Pick one of 90 colours, adjust red, green and blue, or type a code such as 1E5AA0. Subjects can take your colour or get their own back.
-[*]New game rule for map colours: own country and subjects, own country only, any country (host), or off.
-[*]Works with HOI4 1.19.4.1.
+[*]New in 0.5.0, needs CAPIE 1.7.1: the flag and portrait pickers list the flags and portraits of the game you are playing, with every loaded mod. The Cities tab and the Characters list also read from the running game. A chosen flag or portrait is stored by its name, so saves stay valid.
+[*]Names can be up to 64 characters instead of 32. Some vanilla country names are longer than 32.
+[*]Works better with total conversions such as KaiserreduX, The Road to 56, Kaiserreich, The New Order and Millennium Dawn. In KaiserreduX the leader pencil works again.
+[*]When CAPIE has stopped after an error, the editors say so ("CAPIE stopped after an error. Save, then restart the game.").
+[*]0.3.0: country map colours (needs CAPIE 1.6 or newer).
+[*]Works with HOI4 1.19.5.0.
 [/list]
 
 [img]https://raw.githubusercontent.com/capie-mods/.github/main/workshop/rename-anything/h-what-you-can-rename.png[/img]
@@ -34,8 +37,8 @@ In the lobby you choose who may rename (own country and subjects, own country on
 [img]https://raw.githubusercontent.com/capie-mods/.github/main/workshop/rename-anything/h-requirements.png[/img]
 [h2]Requirements[/h2]
 [list]
-[*]Hearts of Iron IV 1.19.4.1 on Windows.
-[*]Country, subject, faction and flag names and the text fields in the panels need CAPIE: a small native library with its own launcher, plus the [i]CAPIE[/i] switch mod from the Workshop in the same playset.
+[*]Hearts of Iron IV 1.19.5.0 on Windows.
+[*]Country, subject, faction and flag names and the text fields in the panels need CAPIE: a small native library with its own launcher, plus the [i]CAPIE[/i] switch mod from the Workshop in the same playset. Use CAPIE 1.7.1 or newer: the pickers, the Cities tab and the 64-character names need it.
 [/list]
 
 [img]https://raw.githubusercontent.com/capie-mods/.github/main/workshop/rename-anything/h-installing.png[/img]
@@ -46,7 +49,7 @@ CAPIE installs with a small setup tool. Close Steam, or let the tool close it fo
 [code]irm https://github.com/capie-mods/capie/releases/latest/download/install.ps1 | iex[/code]
 A menu opens: choose [i]Install or update[/i].
 [*][b]Download from GitHub.[/b] Get the ZIP, install.ps1 and the two release-manifest files from [url=https://github.com/capie-mods/capie/releases/latest]the latest release[/url] into one folder, then in PowerShell in that folder run:
-[code].\install.ps1 -Install -PackagePath .\CAPIE-1.6.0-win64.zip[/code]
+[code].\install.ps1 -Install -PackagePath .\CAPIE-1.7.1-win64.zip[/code]
 [/list]
 Both ways check the signed release manifest and every file's SHA-256, install into your user folder (never the game folder) and add the CAPIE launcher to the HOI4 launch options in Steam. The same tool updates, installs an older version, switches CAPIE off or uninstalls it.
 
@@ -60,7 +63,7 @@ Once CAPIE is installed, start the game through the CAPIE launcher. It goes thro
 [*]CAPIE loads only on the exact game build it was checked against. After a game update the game starts without it. States, cities and characters keep working, and custom country names show the game's name until CAPIE is updated.
 [*]Esc closes the Politics panel together with an open editor, but the edit mode stays on.
 [*]Do not keep a local copy of this mod with the same name next to the subscription. The game then skips the Workshop version. The Paradox Launcher takes the name from descriptor.mod inside the local mod's folder, so rename it there, or remove the local copy.
-[*]Total conversion mods (Kaiserreich, KaiserreduX, The New Order, Millennium Dawn and others) are not supported yet. Their own countries, characters, flags and map are not in the mod's lists, and a local copy of this mod can be unloaded by them. Support for them is being worked on.
+[*]Total conversion mods: with CAPIE 1.7.1 the flag, portrait and city lists come from the running game. I tested KaiserreduX and The Road to 56; the others are not tested. Rename Anything has to load after the conversion, which the Workshop version does. A local copy of this mod can be unloaded by a conversion.
 [*]Mods that replace countrypoliticsview.gui or the same scripted GUIs can conflict.
 [*]Some antivirus programs may warn about CAPIE, because it loads itself into the game process. Every release will be scanned on VirusTotal, with the results linked from the release notes.
 [/list]

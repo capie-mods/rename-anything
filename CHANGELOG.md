@@ -6,6 +6,8 @@ turns the section of the version in `mod/descriptor.mod` into the Workshop chang
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-15
+
 - Names can be up to 64 characters long instead of 32: country name and adjective, leader name,
   party names, faction name, and the names of subjects, states and cities typed in the text
   field. Some vanilla names, such as the Polish "BBWR" country name, have more than 32
@@ -13,24 +15,21 @@ turns the section of the version in `mod/descriptor.mod` into the Workshop chang
   CAPIE with the 64-character limit; with an older CAPIE the editors still refuse names over 32
   characters (the red line then says 64). The text field keeps its width, so a very long name can be wider than the field while you
   type.
-
-## [0.5.0] - 2026-11-01
-
-- New, needs CAPIE 1.7: the flag and portrait pickers list the flags and portraits of the game
+- New, needs CAPIE 1.7.1: the flag and portrait pickers list the flags and portraits of the game
   you are playing, with every loaded mod: KaiserreduX, Kaiserreich, The New Order, Millennium
   Dawn, The Road to 56 and others. Open the picker and choose "This country" or "All"; page with
   the arrows (the double arrows go to the first and the last page). Image portraits of mods such
   as KaiserreduX's leaders can be chosen too.
 - A chosen flag or portrait is stored by its name, not by its place in a list, so saves and
   multiplayer games stay valid when other players or later versions have other mods.
-- New, needs CAPIE 1.7: the Cities tab lists a state's cities from the game you are playing,
+- New, needs CAPIE 1.7.1: the Cities tab lists a state's cities from the game you are playing,
   with the names the game shows (also names set by other mods or events). Press "Cities" in a
   state's panel on the map or on the States tab.
-- New, needs CAPIE 1.7: the Characters list shows each character's own portrait, also for
+- New, needs CAPIE 1.7.1: the Characters list shows each character's own portrait, also for
   leaders that a mod creates during the game.
-- Without CAPIE 1.7 the lists are the base game's, as before; in a new game the first flag or
+- Without CAPIE 1.7.1 the lists are the base game's, as before; in a new game the first flag or
   portrait picker you open asks once for "This country" or "All". In a total conversion the
-  flag, portrait and city lists say that CAPIE 1.7 is needed for that mod's flags, leaders and
+  flag, portrait and city lists say that CAPIE 1.7.1 is needed for that mod's flags, leaders and
   cities.
 - Works better with total conversions such as Kaiserreich, KaiserreduX, The New Order, Millennium
   Dawn and Old World Blues. Lists that come from the base game are no longer offered there: the
@@ -46,7 +45,7 @@ turns the section of the version in `mod/descriptor.mod` into the Workshop chang
   does.
 - When CAPIE has stopped after an error, every editor now says "CAPIE stopped after an error.
   Save, then restart the game." instead of asking you to open the editor again, which could not
-  help. Needs CAPIE 1.7; with an older CAPIE you see the old message.
+  help. Needs CAPIE 1.7.1; with an older CAPIE you see the old message.
 - Fixed: in KaiserreduX and its submods (such as "Miracles on Vistula") the leader pencil did
   nothing. These mods create the ruler once per ideology with the same name, and the mod looked
   for the ruler among characters where the game lists only one of them. The leader editor, the
