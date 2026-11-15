@@ -6,6 +6,14 @@ turns the section of the version in `mod/descriptor.mod` into the Workshop chang
 
 ## [Unreleased]
 
+- Names can be up to 64 characters long instead of 32: country name and adjective, leader name,
+  party names, faction name, and the names of subjects, states and cities typed in the text
+  field. Some vanilla names, such as the Polish "BBWR" country name, have more than 32
+  characters, and renaming those failed with "Name not accepted: up to 32 characters". Needs
+  CAPIE with the 64-character limit; with an older CAPIE the editors still refuse names over 32
+  characters (the red line then says 64). The text field keeps its width, so a very long name can be wider than the field while you
+  type.
+
 ## [0.5.0] - 2026-11-01
 
 - New, needs CAPIE 1.7: the flag and portrait pickers list the flags and portraits of the game

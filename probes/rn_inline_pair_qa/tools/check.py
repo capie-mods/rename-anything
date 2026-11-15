@@ -18,7 +18,7 @@ FIXTURE = Path(__file__).resolve().parents[1]
 REPO = FIXTURE.parents[1]
 SHARED = REPO / "probes/rn_in_place_ui/common/scripted_effects"
 SINGLE_SHA = "cd171d6203bd66dc7905c7c3d0e1a2750c4b8eabab45f0540d75d3af2ce10800"
-SUFFIXES = ["ok", "len", *map(str, range(32))]
+SUFFIXES = ["ok", "len", *map(str, range(64))]
 BUFFERS = [("rn_buf", "rn_len"), ("rn_cname", "rn_cname_len"),
            ("rn_cadj", "rn_cadj_len"), ("rn_pshort", "rn_pshort_len"),
            ("rn_plong", "rn_plong_len")]

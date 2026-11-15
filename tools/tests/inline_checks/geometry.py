@@ -7,11 +7,11 @@ from typing import Any
 from inline_checks.constants import (
     ACTIONS_Y,
     BIG_ICON_SPRITES,
+    FIELD_FIT_CHARS,
     FONT_WIDEST,
     GROUPS,
     LABEL_PITCH,
     LEADER_NAME,
-    MAX_NAME,
     PANEL_WIDTH,
     PIE_CHART_X,
     RULING_PARTY_INFO,
@@ -112,7 +112,7 @@ def rectangles(gui: list[Any]) -> dict[str, Rect]:
                 if k == "editBoxType":
                     assert get(body, "font") == "hoi_18", get(body, "name")
                     assert ("ignore_enter", "=", "yes") in body, get(body, "name")
-                    assert ew >= MAX_NAME * FONT_WIDEST[get(body, "font")], get(body, "name")
+                    assert ew >= FIELD_FIT_CHARS * FONT_WIDEST[get(body, "font")], get(body, "name")
                 elif get(body, "name") == NO_RULER:
                     # The launcher's status line for 22 has the editor's own background.
                     sprite = get(get(body, "background"), "quadTextureSprite")

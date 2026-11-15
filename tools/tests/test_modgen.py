@@ -8,6 +8,7 @@ installation is not present.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -89,6 +90,49 @@ def test_slots_expr() -> None:
     expr = slots_expr("B")
     assert expr.startswith("[ROOT.RN_B_0][ROOT.RN_B_1]")
     assert expr.endswith(f"[ROOT.RN_B_{MAXLEN - 1}]")
+
+
+def test_name_limit_is_64_everywhere() -> None:
+    """One limit of 64 characters: buffers, counter, legacy window and every unrolled slot copy.
+
+    The unrolled effects copy a CAPIE field slot by slot; each must reach slot 63 and stop there,
+    or a name of 33 to 64 characters would be cut without an error.
+    """
+    assert MAXLEN == 64  # noqa: PLR2004 - the limit is the point of this test
+    assert expr_len(slots_expr("B")) == MAXLEN
+    assert "rn_len < 64" in (MOD / "common/scripted_effects/rename_anything_effects.txt").read_text(
+        encoding="utf-8"
+    )
+    assert f"/{MAXLEN}" in (MOD / "localisation/english/rename_anything_l_english.yml").read_text(
+        encoding="utf-8-sig"
+    )
+    for name in (
+        "rn_inline_payload",
+        "rn_inline_pair_payload",
+        "rn_inline_pair_apply",
+        "rn_country_name_carrier",
+        "rn_faction_name_carrier",
+        "rn_capie_v1",
+        "rn_rename_event",
+    ):
+        text = (MOD / "common/scripted_effects" / f"{name}.txt").read_text(encoding="utf-8")
+        assert re.search(r"_63\b", text), name
+        assert not re.search(r"(?:_|\^|len > )64\b", text), name
+    payload = (MOD / "common/scripted_effects/rn_inline_payload.txt").read_text(encoding="utf-8")
+    assert "rn_native_len < 65" in payload
+    assert "rn_native_len < 33" not in payload
+
+
+def expr_len(expr: str) -> int:
+    """Return the number of ``[ROOT.RN_*]`` slots in a buffer expression.
+
+    Args:
+        expr: Expression from :func:`modgen.common.slots_expr`.
+
+    Returns:
+        Slot count.
+    """
+    return expr.count("[ROOT.")
 
 
 def test_gui_builders() -> None:

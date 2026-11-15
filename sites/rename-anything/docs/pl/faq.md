@@ -39,7 +39,7 @@ państwa jest pokazywana jako nazwa z gry, dopóki aktualizacja CAPIE nie obsłu
 
 ## Jakich liter mogę używać? { #litery }
 
-Liter, cyfr, spacji, `-`, `.`, `'` i polskich liter, do 32 znaków. Wpisywanie polskich liter
+Liter, cyfr, spacji, `-`, `.`, `'` i polskich liter, do 64 znaków. Wpisywanie polskich liter
 bezpośrednio w pole tekstowe gry sprawdzono na 1 układzie klawiatury. Więcej alfabetów może dojść
 później, jeśli czcionki gry je obsłużą.
 

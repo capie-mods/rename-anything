@@ -114,7 +114,7 @@ Game hotkeys stay active while you type there.
 
 ## Limits and checks
 
-- At most 32 characters per name. Longer input is rejected with a red line under the field, and
+- At most 64 characters per name. Longer input is rejected with a red line under the field, and
   nothing is changed. Nothing is cut short.
 - Letters, digits, space, `-`, `.`, `'` and the Polish letters ą ć ę ł ń ó ś ź ż (and capitals).
   Other letters, such as é, are rejected with a message.

@@ -2,7 +2,7 @@
 # Called by scripted GUI callbacks only, strictly AFTER the guarded Apply helper (status_record)
 # or after Open/Cancel (status_clear). These variables are display-only: no guard, trigger,
 # validator, copy or setter reads them, and they never touch names, buffers, pins, flags or epoch.
-# Codes: 1 native ok=0 (empty, more than 32 characters or a character outside the alphabet),
+# Codes: 1 native ok=0 (empty, more than 64 characters or a character outside the alphabet),
 # 4 length, 5 character code, 6 padding; 7..10 guard (editor closed/stale epoch/target changed);
 # 12 = no command epoch from the native editor bridge (extension not running, DLL-less mode).
 # 13/14 = the bridge refused the editor with a cause-coded command epoch (-2 no caption counter,

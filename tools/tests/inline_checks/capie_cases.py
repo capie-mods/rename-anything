@@ -20,7 +20,7 @@ import re
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any, override
 
-from inline_checks.constants import MAX_NAME, MOD, SOURCE, VM_TODAY
+from inline_checks.constants import FIELD_FIT_CHARS, MAX_NAME, MOD, SOURCE, VM_TODAY
 from inline_checks.fixtures import NATIVE_ALPHABET, Country
 from inline_checks.tree import declarations, get, named, walk, xy
 from inline_checks.vm_cases import Context, ProductVM
@@ -47,6 +47,9 @@ ERR_FIELD = 1
 
 SUBJECT_RULER = Decimal(7001)
 """The subject's ruler as the character value ``country_leader`` returns (a positive ID)."""
+
+ERR_LENGTH = 4
+"""rn_cv1_err: a length outside 1..64 (validator code 4)."""
 
 ERR_ALPHABET = 5
 """rn_cv1_err: a code outside Rename Anything's 84-code alphabet (validator code 5)."""
@@ -113,7 +116,7 @@ def check_capie_structure(models: dict[str, Any], gui: list[Any], triggers: dict
         for field in present:
             assert ("ignore_enter", "=", "yes") in widgets[field], field
             assert get(widgets[field], "font") == "hoi_18", field
-            assert xy(widgets[field], "size")[0] >= MAX_NAME * 11, field
+            assert xy(widgets[field], "size")[0] >= FIELD_FIT_CHARS * 11, field
         assert ("shortcut", "=", "RETURN") in widgets[f"{model}_apply"], editor
         carriers = [f"capie_v1_ep__rn__{editor}"] + [
             f"capie_v1_pf__rn__{editor}__{n}" for n in range(1, count + 1)
@@ -825,6 +828,63 @@ def run_subject_apply(ctx: Context) -> int:
     assert vm.localized("RN_SUB_STATUS") == ctx.chars["RN_IP_HINT"]
     cases += 1
     return cases + run_layer_migration(ctx)
+
+
+def _long_text(cycle: str, size: int) -> str:
+    """Return ``size`` characters of ``cycle`` repeated, never ending in a space.
+
+    Args:
+        cycle: Text to repeat.
+        size: Wanted length.
+
+    Returns:
+        The text.
+    """
+    text = (cycle * (size // len(cycle) + 1))[:size]
+    return text.rstrip() + "x" * (size - len(text.rstrip()))
+
+
+def run_long_names(ctx: Context) -> int:
+    """Names of up to 64 characters (the limit was 32): 33 and 64 are stored whole, 65 is refused.
+
+    The 64-character texts use Polish letters, the widest part of the alphabet's code range.
+
+    Args:
+        ctx: Shared VM inputs.
+
+    Returns:
+        Number of cases.
+    """
+    cases = 0
+    for size in (33, 64):
+        name = _long_text("Zjednoczone Królestwo Żółwi Łódzkich ", size)
+        adjective = _long_text("zażółć gęślą jaźń ", size)
+        assert len(name) == len(adjective) == size
+        vm = _case(ctx, kind=1, names=(name, adjective))
+        vm.run(APPLY[1])
+        assert vm.temp["rn_cv1_err"] == 0, size
+        assert _layer_text(vm.subject["arrays"]["capie_cn_n"]) == name, size
+        assert _layer_text(vm.subject["arrays"]["capie_cn_a"]) == adjective, size
+        vm = _case(ctx, kind=2, names=(name,))
+        vm.run(APPLY[2])
+        assert vm.temp["rn_cv1_err"] == 0, size
+        assert get(vm.requests[0], "set_character_name") == name, size
+        vm = _case(ctx, kind=3, names=(name, adjective))
+        vm.run(APPLY[3])
+        assert vm.temp["rn_cv1_err"] == 0, size
+        setter = get(vm.requests[0], "set_party_name")
+        assert (get(setter, "name"), get(setter, "long_name")) == (name, adjective), size
+        cases += 3
+    # A length of 65 is refused whatever the codes say (CAPIE never sends it).
+    vm = _case(ctx, kind=1, names=("a" * MAX_NAME, "b"))
+    vm.temp["capie_f1_len"] = Decimal(MAX_NAME + 1)
+    vm.temp[f"capie_f1_{MAX_NAME}"] = Decimal(CODE["a"])
+    (_, _, _), subject = vm.state(), vm.subject_state()
+    vm.run(APPLY[1])
+    assert vm.temp["rn_cv1_err"] == ERR_LENGTH
+    assert not vm.requests
+    assert vm.subject_state() == subject
+    return cases + 1
 
 
 def _layer_text(codes: list[Any]) -> str:

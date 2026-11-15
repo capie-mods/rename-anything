@@ -1,6 +1,6 @@
 # Inline-editor payload helpers. Fractional check repaired after failed QA;
 # the round-and-compare revision still requires parser/runtime verification.
-# Inputs: complete fresh command rn_native_ok/len/0..31, logical integer CHARS codes.
+# Inputs: complete fresh command rn_native_ok/len/0..63, logical integer CHARS codes.
 # Native producer replaces the exact34 reserved records; fixed-point scale100000.
 # Validate every active code and zero padding BEFORE persistent writes.
 # Explicit temp_var: is supported by generic resolver; these exact effect/trigger
@@ -56,7 +56,7 @@ rn_inline_validate_payload = {
 		if = {
 			limit = {
 				check_variable = { temp_var:rn_native_len > 0 }
-				check_variable = { temp_var:rn_native_len < 33 }
+				check_variable = { temp_var:rn_native_len < 65 }
 				check_variable = { temp_var:rn_inline_rounded = temp_var:rn_native_len }
 			}
 			set_temp_variable = { rn_inline_index = 0 }
@@ -124,6 +124,70 @@ rn_inline_validate_payload = {
 			rn_inline_validate_slot = yes
 			set_temp_variable = { rn_inline_char = temp_var:rn_native_31 }
 			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_32 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_33 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_34 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_35 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_36 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_37 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_38 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_39 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_40 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_41 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_42 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_43 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_44 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_45 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_46 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_47 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_48 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_49 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_50 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_51 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_52 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_53 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_54 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_55 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_56 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_57 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_58 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_59 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_60 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_61 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_62 }
+			rn_inline_validate_slot = yes
+			set_temp_variable = { rn_inline_char = temp_var:rn_native_63 }
+			rn_inline_validate_slot = yes
 		}
 		else = { set_temp_variable = { rn_inline_error = 4 } }
 	}
@@ -167,6 +231,38 @@ rn_inline_copy_payload = {
 		if = { limit = { check_variable = { temp_var:rn_native_len > 29 } } add_to_array = { rn_buf = temp_var:rn_native_29 } }
 		if = { limit = { check_variable = { temp_var:rn_native_len > 30 } } add_to_array = { rn_buf = temp_var:rn_native_30 } }
 		if = { limit = { check_variable = { temp_var:rn_native_len > 31 } } add_to_array = { rn_buf = temp_var:rn_native_31 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 32 } } add_to_array = { rn_buf = temp_var:rn_native_32 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 33 } } add_to_array = { rn_buf = temp_var:rn_native_33 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 34 } } add_to_array = { rn_buf = temp_var:rn_native_34 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 35 } } add_to_array = { rn_buf = temp_var:rn_native_35 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 36 } } add_to_array = { rn_buf = temp_var:rn_native_36 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 37 } } add_to_array = { rn_buf = temp_var:rn_native_37 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 38 } } add_to_array = { rn_buf = temp_var:rn_native_38 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 39 } } add_to_array = { rn_buf = temp_var:rn_native_39 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 40 } } add_to_array = { rn_buf = temp_var:rn_native_40 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 41 } } add_to_array = { rn_buf = temp_var:rn_native_41 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 42 } } add_to_array = { rn_buf = temp_var:rn_native_42 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 43 } } add_to_array = { rn_buf = temp_var:rn_native_43 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 44 } } add_to_array = { rn_buf = temp_var:rn_native_44 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 45 } } add_to_array = { rn_buf = temp_var:rn_native_45 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 46 } } add_to_array = { rn_buf = temp_var:rn_native_46 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 47 } } add_to_array = { rn_buf = temp_var:rn_native_47 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 48 } } add_to_array = { rn_buf = temp_var:rn_native_48 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 49 } } add_to_array = { rn_buf = temp_var:rn_native_49 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 50 } } add_to_array = { rn_buf = temp_var:rn_native_50 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 51 } } add_to_array = { rn_buf = temp_var:rn_native_51 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 52 } } add_to_array = { rn_buf = temp_var:rn_native_52 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 53 } } add_to_array = { rn_buf = temp_var:rn_native_53 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 54 } } add_to_array = { rn_buf = temp_var:rn_native_54 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 55 } } add_to_array = { rn_buf = temp_var:rn_native_55 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 56 } } add_to_array = { rn_buf = temp_var:rn_native_56 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 57 } } add_to_array = { rn_buf = temp_var:rn_native_57 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 58 } } add_to_array = { rn_buf = temp_var:rn_native_58 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 59 } } add_to_array = { rn_buf = temp_var:rn_native_59 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 60 } } add_to_array = { rn_buf = temp_var:rn_native_60 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 61 } } add_to_array = { rn_buf = temp_var:rn_native_61 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 62 } } add_to_array = { rn_buf = temp_var:rn_native_62 } }
+		if = { limit = { check_variable = { temp_var:rn_native_len > 63 } } add_to_array = { rn_buf = temp_var:rn_native_63 } }
 		set_variable = { rn_len = temp_var:rn_native_len }
 	}
 }

@@ -83,6 +83,7 @@ from inline_checks.capie_cases import (  # noqa: E402
     run_capie_header,
     run_factions,
     run_legacy_field,
+    run_long_names,
     run_name_resets,
     run_rename_event,
     run_rights,
@@ -121,6 +122,7 @@ from inline_checks.vm_cases import (  # noqa: E402
     run_keyboard_refresh,
     run_missing_late_guard,
     run_no_bridge,
+    run_old_capie_payload,
     run_party_groups,
     run_party_loc_equivalence,
     run_refresh_gate,
@@ -154,6 +156,7 @@ def main() -> int:
     check_portrait_geometry()
     counts = {
         "party_group_cases": run_party_groups(ctx),
+        "old_capie_payload_cases": run_old_capie_payload(ctx),
         "tab_cases": run_tabs(ctx),
         "no_bridge_cases": run_no_bridge(ctx),
         "error_reason_cases": run_error_reasons(ctx),
@@ -164,6 +167,7 @@ def main() -> int:
         "capie_header_cases": run_capie_header(ctx),
         "capie_field_cases": run_capie_fields(ctx),
         "subject_apply_cases": run_subject_apply(ctx),
+        "long_name_cases": run_long_names(ctx),
         "subject_rejection_cases": run_subject_rejections(ctx),
         "legacy_field_cases": run_legacy_field(ctx),
         "name_reset_cases": run_name_resets(ctx),

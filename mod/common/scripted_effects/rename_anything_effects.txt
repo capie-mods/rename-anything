@@ -3,7 +3,7 @@
 # Generated companions: rename_anything_generated_effects.txt (tools/gen.py).
 #
 # Per-country state (all on the player's country, so MP players never share a buffer):
-#   rn_buf          array of char codes (see tools/gen.py CHARS), rn_len = its length (max 32)
+#   rn_buf          array of char codes (see tools/gen.py CHARS), rn_len = its length (max 64)
 #   rn_shift        1 = caps toggle on
 #   rn_ttype        input target: 1 character, 2 state, 3 province (VP), 4 country name, 5 country adjective
 #   rn_tchar        1-element array with the target character
@@ -285,7 +285,7 @@ rn_add_char = { # temp rn_c = char code
 	if = {
 		limit = {
 			has_country_flag = rn_input
-			check_variable = { rn_len < 32 }
+			check_variable = { rn_len < 64 }
 			check_variable = { rn_c > 0 }
 		}
 		add_to_array = { rn_buf = rn_c }

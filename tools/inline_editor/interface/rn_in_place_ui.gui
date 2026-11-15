@@ -1,6 +1,9 @@
 # Rename Anything in-place editor; requires isolated inline_editor_bridge DLL.
 # Geometry is local to vanilla politics_tab in exact HOI4 1.19.3 (countrypoliticsview).
 # Iteration 3 (after PID42644): framed hoi_18 fields 356px (32 x widest 'm'/'W' = 352px by .fnt),
+# Name limit 64 characters (was 32): the fields keep their 356px width on purpose. 64 widest glyphs would
+# need 704px and fit no editor window; ordinary text is narrower, and the game's edit box takes text
+# past the box (96 characters were typed in an in-game run), but how it scrolls or clips is NOT verified.
 # Enter without DLL: editBox ignore_enter = yes + Apply shortcut RETURN (vanilla
 # frontendmultiplayerview.gui:85-94/222-241). Only one *_open flag can be set at a time, so at most
 # one RETURN button of ours is visible. Iteration 4: no ESCAPE on Cancel - the vanilla politics

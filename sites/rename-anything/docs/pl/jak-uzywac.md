@@ -87,7 +87,7 @@ przyciskach. Skróty klawiszowe gry działają, gdy tam piszesz.
 
 ## Ograniczenia i kontrole
 
-- Najwyżej 32 znaki na nazwę. Dłuższy tekst jest odrzucany z czerwoną linią pod polem i nic się
+- Najwyżej 64 znaki na nazwę. Dłuższy tekst jest odrzucany z czerwoną linią pod polem i nic się
   nie zmienia. Nic nie jest obcinane.
 - Litery, cyfry, spacja, `-`, `.`, `'` i polskie litery ą ć ę ł ń ó ś ź ż (także wielkie).
   Inne litery, na przykład é, są odrzucane z komunikatem.

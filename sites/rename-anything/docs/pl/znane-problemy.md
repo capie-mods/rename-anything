@@ -15,11 +15,18 @@ edytor znika razem z panelem, ale Rename Anything nadal uważa, że edytujesz.
 Co zrobić: otwórz panel ponownie i zatwierdź albo anuluj edycję. Albo zatwierdź lub anuluj przed
 zamknięciem panelu.
 
-## Pole tekstowe przyjmuje więcej niż 32 znaki
+## Pole tekstowe przyjmuje więcej niż 64 znaki
 
-Pole tekstowe gry pozwala pisać dalej po 32 znakach. Rename Anything odrzuca wtedy nazwę z
-czerwoną linią („Nazwa nieprzyjęta: do 32 znaków, które gra wyświetli.”) i niczego nie zmienia.
-Skróć nazwę i naciśnij <kbd>Enter</kbd> ponownie.
+Pole tekstowe gry pozwala pisać dalej po 64 znakach. Rename Anything odrzuca wtedy nazwę z
+czerwoną linią („Nazwa nieprzyjęta: do 64 znaków, które gra wyświetli.”) i niczego nie zmienia.
+Skróć nazwę i naciśnij <kbd>Enter</kbd> ponownie. Wymaga CAPIE z limitem 64 znaków; starsze CAPIE
+zatrzymuje się na 32.
+
+## Długa nazwa nie mieści się w polu tekstowym
+
+Pole ma szerokość 32 najszerszych liter, a nazwa może mieć 64 znaki. Zwykły tekst jest węższy, ale
+bardzo długa nazwa może być szersza niż pole, więc podczas pisania możesz nie widzieć jej całej.
+Rename Anything niczego nie obcina; stosowana jest cała nazwa. <!-- Niesprawdzone w grze: jak pole przewija lub przycina tekst. -->
 
 ## Długa nazwa przywódcy wchodzi pod ołówek
 

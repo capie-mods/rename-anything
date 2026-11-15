@@ -91,10 +91,10 @@ APPLY = SHARED / "scripted_effects/rn_inline_pair_apply.txt"
 PARTY_LOC = SHARED / "scripted_localisation/rn_inline_party_buffers.txt"
 """Generated party buffer scripted localisation under test."""
 
-PAIR_SHA256 = "e278dfac3a4e3ac5ccca7d7cf74da9d87f0de728d30bca875d543f24956f6fc7"
+PAIR_SHA256 = "0d637aa9554210a9d5182bd6e627b3226cb1a0769076f0442ea28ef2ad057f16"
 """Reviewed SHA-256 of the shared pair payload validator."""
 
-SINGLE_SHA256 = "cd171d6203bd66dc7905c7c3d0e1a2750c4b8eabab45f0540d75d3af2ce10800"
+SINGLE_SHA256 = "3034dea7ad53ba51b64ef0321520f47cea430da6190b1baf00a6adfd256a03ed"
 """Reviewed SHA-256 of the shared single payload validator."""
 
 MAIN_CHAR_KEYS = 85
@@ -103,7 +103,7 @@ MAIN_CHAR_KEYS = 85
 NEW_EFFECTS = 8
 """Number of effects the generated Apply file must declare."""
 
-PARTY_SLOTS = 32
+PARTY_SLOTS = 64
 """Slots per party name buffer."""
 
 GUARD_RUNS_BEFORE_WRITE = 2

@@ -49,7 +49,7 @@ script.
    then the generated `rn_load_selected_state` matches `state = ID` once to fill the ID and the
    victory point slots. The match runs when the Cities tab opens, not every frame.
 3. Typed characters go into the array `rn_buf` on the player's country, as character codes, at
-   most 32. The preview is 32 scripted localisation slots `RN_B_0..31` that turn codes back into
+   most 64. The preview is 64 scripted localisation slots `RN_B_0..63` that turn codes back into
    letters. With CAPIE loaded the editor uses the game's own text field instead; without CAPIE
    it falls back to an on-screen keyboard.
 4. Apply runs a `meta_effect` whose parameter is `"[ROOT.RN_B_0]...[ROOT.RN_B_31]"`, which turns

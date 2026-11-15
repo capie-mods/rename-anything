@@ -33,6 +33,11 @@ CAPIE refuses to load until it is done.
    buffers and generated tables. A new limit (e.g. 48 or 64) is an API level change; the text
    field itself copies up to 128. Check the focus-tree header and map labels with long names
    (patch note on overlapping filters).
+   **Done offline (2026-11-15): limit 64 characters** (the longest vanilla name has about 60), in
+   CAPIE (`max_field_length`, transport slots 0..63, RN1 field 256 bytes) and here (`MAXLEN`, the
+   unrolled slot copies, buffers `RN_*_0..63`). The edit box keeps its 356 px width. Needs an in-game
+   check: a 64-character name in every editor, the preview, save and load, the focus-tree header and
+   map labels, and the larger Apply command in multiplayer.
 4. **More flags.** Same shape as 2: the flag catalog is generated from vanilla `gfx/flags`; a
    runtime catalog (every flag the game loaded, mods included) needs a CAPIE enumeration of the
    flag files the game knows (`build_flag_candidates` is already pinned). Shares the paging

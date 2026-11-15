@@ -25,7 +25,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any, override
 
-from inline_checks.constants import VM_TODAY
+from inline_checks.constants import MAX_NAME, VM_TODAY
 from inline_checks.fixtures import parse
 from inline_checks.flag_cases import FlagVM, Ref
 from inline_checks.tree import get, legacy
@@ -117,7 +117,7 @@ class LeaderVM(FlagVM):
             "rn_ip_cmd_epoch": root.vars["rn_ip_epoch"],
             "rn_native_ok": Decimal(1),
             "rn_native_len": Decimal(len(NAME)),
-            **{f"rn_native_{i}": Decimal(NAME[i] if i < len(NAME) else 0) for i in range(32)},
+            **{f"rn_native_{i}": Decimal(NAME[i] if i < len(NAME) else 0) for i in range(MAX_NAME)},
         }
         self.execute(get(get(model, "effects"), "rn_ip_leader_apply_click"))
 

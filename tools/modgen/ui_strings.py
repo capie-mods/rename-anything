@@ -185,11 +185,11 @@ UI: dict[str, tuple[str, str]] = {
     "RN_INPUT_HINT": (
         (
             "Type letters, Shift+letter, digits, - and .; Backspace deletes, Enter applies. "
-            "Game hotkeys also remain active. Polish letters and ' via buttons. Max 32 characters."
+            "Game hotkeys also remain active. Polish letters and ' via buttons. Max 64 characters."
         ),
         (
             "Pisz litery, Shift+litera, cyfry, - i .; Backspace kasuje, Enter zatwierdza. "
-            "Skróty gry pozostają aktywne. Polskie litery i ' przyciskami. Maks. 32 znaki."
+            "Skróty gry pozostają aktywne. Polskie litery i ' przyciskami. Maks. 64 znaki."
         ),
     ),
     "RN_APPLY_TT": ("Apply the typed name.", "Zatwierdź wpisaną nazwę."),

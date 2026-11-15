@@ -23,12 +23,13 @@ GROUP_KEYS = ["DEMOCRATIC", "COMMUNISM", "FASCISM", "NEUTRALITY"]
 """Suffix of the per-group short-name localisation keys, in :data:`GROUPS` order."""
 
 PAYLOAD_HASHES = {
-    "rn_inline_payload.txt": "CD171D6203BD66DC7905C7C3D0E1A2750C4B8EABAB45F0540D75D3AF2CE10800",
+    "rn_inline_payload.txt": "3034DEA7AD53BA51B64EF0321520F47CEA430DA6190B1BAF00A6ADFD256A03ED",
     "rn_inline_pair_payload.txt": (
-        "E278DFAC3A4E3AC5CCCA7D7CF74DA9D87F0DE728D30BCA875D543F24956F6FC7"
+        "0D637AA9554210A9D5182BD6E627B3226CB1A0769076F0442EA28EF2AD057F16"
     ),
 }
-"""SHA-256 (LF line endings) of the payload validators; they must never change."""
+"""SHA-256 (LF line endings) of the payload validators. They changed once, for the move from 32
+to 64 code slots (unrolled slot copies, length bound ``< 65``); any other change is a mistake."""
 
 BIG_ICON_SPRITES = {"GFX_edit_designer_notes_button", "GFX_preset_button_save"}
 """Vanilla sprites with 30x30 frames that ignore ``size`` and must use ``scale``."""
@@ -57,8 +58,13 @@ RULES_ICON_X = 460
 TITLE_LINE_BOTTOM = 30
 """Lowest y the country pencil may reach to stay on the politics title line."""
 
-MAX_NAME = 32
+MAX_NAME = 64
 """Transport limit of one name field in characters."""
+
+FIELD_FIT_CHARS = 32
+"""Characters of the widest glyph that fit the 356 px edit boxes. Longer names (up to
+:data:`MAX_NAME`) are typed into the same box and scroll or clip there; the limit is by design
+not a box of 64 widest glyphs (704 px), which does not fit the editor windows."""
 
 VM_TODAY = 1000
 """``global.num_days`` used by every ApplyVM case."""
@@ -120,6 +126,9 @@ STATUS_NO_BRIDGE = 12
 
 ERR_NATIVE = 1
 """Validator error: the native encoder rejected the field (ok = 0)."""
+
+ERR_LENGTH = 4
+"""Validator error: the length is outside 1..64 or not whole."""
 
 ERR_CODE = 5
 """Validator error: a character code outside 1..84."""

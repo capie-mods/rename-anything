@@ -38,7 +38,7 @@ as the game's name until a CAPIE update supports the new version.
 
 ## Which letters can I use?
 
-Letters, digits, space, `-`, `.`, `'` and the Polish letters, up to 32 characters. Typing Polish
+Letters, digits, space, `-`, `.`, `'` and the Polish letters, up to 64 characters. Typing Polish
 letters straight into the game's text field was checked on one keyboard layout. More alphabets
 may come later if the game's fonts support them.
 

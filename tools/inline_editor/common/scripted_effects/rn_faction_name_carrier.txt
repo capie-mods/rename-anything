@@ -43,6 +43,38 @@ rn_faction_name_carrier_set = {
 		if = { limit = { check_variable = { rn_pshort_len > 29 } } set_temp_variable = { rn_fn_n_29 = rn_pshort^29 } }
 		if = { limit = { check_variable = { rn_pshort_len > 30 } } set_temp_variable = { rn_fn_n_30 = rn_pshort^30 } }
 		if = { limit = { check_variable = { rn_pshort_len > 31 } } set_temp_variable = { rn_fn_n_31 = rn_pshort^31 } }
+		if = { limit = { check_variable = { rn_pshort_len > 32 } } set_temp_variable = { rn_fn_n_32 = rn_pshort^32 } }
+		if = { limit = { check_variable = { rn_pshort_len > 33 } } set_temp_variable = { rn_fn_n_33 = rn_pshort^33 } }
+		if = { limit = { check_variable = { rn_pshort_len > 34 } } set_temp_variable = { rn_fn_n_34 = rn_pshort^34 } }
+		if = { limit = { check_variable = { rn_pshort_len > 35 } } set_temp_variable = { rn_fn_n_35 = rn_pshort^35 } }
+		if = { limit = { check_variable = { rn_pshort_len > 36 } } set_temp_variable = { rn_fn_n_36 = rn_pshort^36 } }
+		if = { limit = { check_variable = { rn_pshort_len > 37 } } set_temp_variable = { rn_fn_n_37 = rn_pshort^37 } }
+		if = { limit = { check_variable = { rn_pshort_len > 38 } } set_temp_variable = { rn_fn_n_38 = rn_pshort^38 } }
+		if = { limit = { check_variable = { rn_pshort_len > 39 } } set_temp_variable = { rn_fn_n_39 = rn_pshort^39 } }
+		if = { limit = { check_variable = { rn_pshort_len > 40 } } set_temp_variable = { rn_fn_n_40 = rn_pshort^40 } }
+		if = { limit = { check_variable = { rn_pshort_len > 41 } } set_temp_variable = { rn_fn_n_41 = rn_pshort^41 } }
+		if = { limit = { check_variable = { rn_pshort_len > 42 } } set_temp_variable = { rn_fn_n_42 = rn_pshort^42 } }
+		if = { limit = { check_variable = { rn_pshort_len > 43 } } set_temp_variable = { rn_fn_n_43 = rn_pshort^43 } }
+		if = { limit = { check_variable = { rn_pshort_len > 44 } } set_temp_variable = { rn_fn_n_44 = rn_pshort^44 } }
+		if = { limit = { check_variable = { rn_pshort_len > 45 } } set_temp_variable = { rn_fn_n_45 = rn_pshort^45 } }
+		if = { limit = { check_variable = { rn_pshort_len > 46 } } set_temp_variable = { rn_fn_n_46 = rn_pshort^46 } }
+		if = { limit = { check_variable = { rn_pshort_len > 47 } } set_temp_variable = { rn_fn_n_47 = rn_pshort^47 } }
+		if = { limit = { check_variable = { rn_pshort_len > 48 } } set_temp_variable = { rn_fn_n_48 = rn_pshort^48 } }
+		if = { limit = { check_variable = { rn_pshort_len > 49 } } set_temp_variable = { rn_fn_n_49 = rn_pshort^49 } }
+		if = { limit = { check_variable = { rn_pshort_len > 50 } } set_temp_variable = { rn_fn_n_50 = rn_pshort^50 } }
+		if = { limit = { check_variable = { rn_pshort_len > 51 } } set_temp_variable = { rn_fn_n_51 = rn_pshort^51 } }
+		if = { limit = { check_variable = { rn_pshort_len > 52 } } set_temp_variable = { rn_fn_n_52 = rn_pshort^52 } }
+		if = { limit = { check_variable = { rn_pshort_len > 53 } } set_temp_variable = { rn_fn_n_53 = rn_pshort^53 } }
+		if = { limit = { check_variable = { rn_pshort_len > 54 } } set_temp_variable = { rn_fn_n_54 = rn_pshort^54 } }
+		if = { limit = { check_variable = { rn_pshort_len > 55 } } set_temp_variable = { rn_fn_n_55 = rn_pshort^55 } }
+		if = { limit = { check_variable = { rn_pshort_len > 56 } } set_temp_variable = { rn_fn_n_56 = rn_pshort^56 } }
+		if = { limit = { check_variable = { rn_pshort_len > 57 } } set_temp_variable = { rn_fn_n_57 = rn_pshort^57 } }
+		if = { limit = { check_variable = { rn_pshort_len > 58 } } set_temp_variable = { rn_fn_n_58 = rn_pshort^58 } }
+		if = { limit = { check_variable = { rn_pshort_len > 59 } } set_temp_variable = { rn_fn_n_59 = rn_pshort^59 } }
+		if = { limit = { check_variable = { rn_pshort_len > 60 } } set_temp_variable = { rn_fn_n_60 = rn_pshort^60 } }
+		if = { limit = { check_variable = { rn_pshort_len > 61 } } set_temp_variable = { rn_fn_n_61 = rn_pshort^61 } }
+		if = { limit = { check_variable = { rn_pshort_len > 62 } } set_temp_variable = { rn_fn_n_62 = rn_pshort^62 } }
+		if = { limit = { check_variable = { rn_pshort_len > 63 } } set_temp_variable = { rn_fn_n_63 = rn_pshort^63 } }
 	}
 	if = {
 		limit = { check_variable = { temp_var:rn_fn_n_len > 0 } }
@@ -79,6 +111,38 @@ rn_faction_name_carrier_set = {
 		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 29 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_29 } }
 		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 30 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_30 } }
 		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 31 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_31 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 32 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_32 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 33 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_33 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 34 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_34 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 35 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_35 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 36 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_36 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 37 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_37 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 38 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_38 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 39 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_39 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 40 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_40 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 41 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_41 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 42 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_42 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 43 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_43 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 44 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_44 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 45 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_45 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 46 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_46 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 47 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_47 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 48 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_48 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 49 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_49 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 50 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_50 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 51 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_51 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 52 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_52 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 53 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_53 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 54 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_54 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 55 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_55 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 56 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_56 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 57 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_57 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 58 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_58 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 59 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_59 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 60 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_60 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 61 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_61 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 62 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_62 } }
+		if = { limit = { check_variable = { temp_var:rn_fn_n_len > 63 } } add_to_array = { capie_fn_n = temp_var:rn_fn_n_63 } }
 		set_variable = { capie_fn_ver = 1 }
 		set_variable = { capie_fn_rev = 1 }
 	}

@@ -1,6 +1,9 @@
 # Rename Anything in-place editor. Exact vanilla 1.19.3 politics_tab local coordinates.
 # Iteration 3 (after PID42644 "very tight" country editor): closed label/pencil unchanged;
 # opened editor is a framed two-row overlay with hoi_18 356px fields (32 x widest glyph by .fnt),
+# Name limit 64 characters (was 32): the fields keep their 356px width on purpose. 64 widest glyphs would
+# need 704px and fit no editor window; ordinary text is narrower, and the game's edit box takes text
+# past the box (96 characters were typed in an in-game run), but how it scrolls or clips is NOT verified.
 # a status line and Enter (Apply shortcut RETURN, fields ignore_enter). Iteration 4: no ESCAPE shortcut
 # (vanilla politics close_button owns Esc and wins; PID49352).
 guiTypes = {

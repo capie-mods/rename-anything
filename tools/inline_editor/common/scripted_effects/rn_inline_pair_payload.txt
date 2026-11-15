@@ -1,5 +1,5 @@
 # Pure two-field validator. No persistent writes, target changes or setters.
-# Inputs: complete A rn_native_* and B rn_nativeb_* (ok,len,0..31 each).
+# Inputs: complete A rn_native_* and B rn_nativeb_* (ok,len,0..63 each).
 # Outputs: rn_pair_err, rn_pair_field (0 success;1 A;2 B), rn_pair_bad.
 # Error codes are the unchanged strict single helper's 1/4/5/6; bad=-1
 # except active-code/padding failures. A rejects before B is aliased.
@@ -54,6 +54,38 @@ rn_inline_pair_validate = {
 		set_temp_variable = { rn_paira_29 = temp_var:rn_native_29 }
 		set_temp_variable = { rn_paira_30 = temp_var:rn_native_30 }
 		set_temp_variable = { rn_paira_31 = temp_var:rn_native_31 }
+		set_temp_variable = { rn_paira_32 = temp_var:rn_native_32 }
+		set_temp_variable = { rn_paira_33 = temp_var:rn_native_33 }
+		set_temp_variable = { rn_paira_34 = temp_var:rn_native_34 }
+		set_temp_variable = { rn_paira_35 = temp_var:rn_native_35 }
+		set_temp_variable = { rn_paira_36 = temp_var:rn_native_36 }
+		set_temp_variable = { rn_paira_37 = temp_var:rn_native_37 }
+		set_temp_variable = { rn_paira_38 = temp_var:rn_native_38 }
+		set_temp_variable = { rn_paira_39 = temp_var:rn_native_39 }
+		set_temp_variable = { rn_paira_40 = temp_var:rn_native_40 }
+		set_temp_variable = { rn_paira_41 = temp_var:rn_native_41 }
+		set_temp_variable = { rn_paira_42 = temp_var:rn_native_42 }
+		set_temp_variable = { rn_paira_43 = temp_var:rn_native_43 }
+		set_temp_variable = { rn_paira_44 = temp_var:rn_native_44 }
+		set_temp_variable = { rn_paira_45 = temp_var:rn_native_45 }
+		set_temp_variable = { rn_paira_46 = temp_var:rn_native_46 }
+		set_temp_variable = { rn_paira_47 = temp_var:rn_native_47 }
+		set_temp_variable = { rn_paira_48 = temp_var:rn_native_48 }
+		set_temp_variable = { rn_paira_49 = temp_var:rn_native_49 }
+		set_temp_variable = { rn_paira_50 = temp_var:rn_native_50 }
+		set_temp_variable = { rn_paira_51 = temp_var:rn_native_51 }
+		set_temp_variable = { rn_paira_52 = temp_var:rn_native_52 }
+		set_temp_variable = { rn_paira_53 = temp_var:rn_native_53 }
+		set_temp_variable = { rn_paira_54 = temp_var:rn_native_54 }
+		set_temp_variable = { rn_paira_55 = temp_var:rn_native_55 }
+		set_temp_variable = { rn_paira_56 = temp_var:rn_native_56 }
+		set_temp_variable = { rn_paira_57 = temp_var:rn_native_57 }
+		set_temp_variable = { rn_paira_58 = temp_var:rn_native_58 }
+		set_temp_variable = { rn_paira_59 = temp_var:rn_native_59 }
+		set_temp_variable = { rn_paira_60 = temp_var:rn_native_60 }
+		set_temp_variable = { rn_paira_61 = temp_var:rn_native_61 }
+		set_temp_variable = { rn_paira_62 = temp_var:rn_native_62 }
+		set_temp_variable = { rn_paira_63 = temp_var:rn_native_63 }
 		set_temp_variable = { rn_native_ok = temp_var:rn_nativeb_ok }
 		set_temp_variable = { rn_native_len = temp_var:rn_nativeb_len }
 		set_temp_variable = { rn_native_0 = temp_var:rn_nativeb_0 }
@@ -88,6 +120,38 @@ rn_inline_pair_validate = {
 		set_temp_variable = { rn_native_29 = temp_var:rn_nativeb_29 }
 		set_temp_variable = { rn_native_30 = temp_var:rn_nativeb_30 }
 		set_temp_variable = { rn_native_31 = temp_var:rn_nativeb_31 }
+		set_temp_variable = { rn_native_32 = temp_var:rn_nativeb_32 }
+		set_temp_variable = { rn_native_33 = temp_var:rn_nativeb_33 }
+		set_temp_variable = { rn_native_34 = temp_var:rn_nativeb_34 }
+		set_temp_variable = { rn_native_35 = temp_var:rn_nativeb_35 }
+		set_temp_variable = { rn_native_36 = temp_var:rn_nativeb_36 }
+		set_temp_variable = { rn_native_37 = temp_var:rn_nativeb_37 }
+		set_temp_variable = { rn_native_38 = temp_var:rn_nativeb_38 }
+		set_temp_variable = { rn_native_39 = temp_var:rn_nativeb_39 }
+		set_temp_variable = { rn_native_40 = temp_var:rn_nativeb_40 }
+		set_temp_variable = { rn_native_41 = temp_var:rn_nativeb_41 }
+		set_temp_variable = { rn_native_42 = temp_var:rn_nativeb_42 }
+		set_temp_variable = { rn_native_43 = temp_var:rn_nativeb_43 }
+		set_temp_variable = { rn_native_44 = temp_var:rn_nativeb_44 }
+		set_temp_variable = { rn_native_45 = temp_var:rn_nativeb_45 }
+		set_temp_variable = { rn_native_46 = temp_var:rn_nativeb_46 }
+		set_temp_variable = { rn_native_47 = temp_var:rn_nativeb_47 }
+		set_temp_variable = { rn_native_48 = temp_var:rn_nativeb_48 }
+		set_temp_variable = { rn_native_49 = temp_var:rn_nativeb_49 }
+		set_temp_variable = { rn_native_50 = temp_var:rn_nativeb_50 }
+		set_temp_variable = { rn_native_51 = temp_var:rn_nativeb_51 }
+		set_temp_variable = { rn_native_52 = temp_var:rn_nativeb_52 }
+		set_temp_variable = { rn_native_53 = temp_var:rn_nativeb_53 }
+		set_temp_variable = { rn_native_54 = temp_var:rn_nativeb_54 }
+		set_temp_variable = { rn_native_55 = temp_var:rn_nativeb_55 }
+		set_temp_variable = { rn_native_56 = temp_var:rn_nativeb_56 }
+		set_temp_variable = { rn_native_57 = temp_var:rn_nativeb_57 }
+		set_temp_variable = { rn_native_58 = temp_var:rn_nativeb_58 }
+		set_temp_variable = { rn_native_59 = temp_var:rn_nativeb_59 }
+		set_temp_variable = { rn_native_60 = temp_var:rn_nativeb_60 }
+		set_temp_variable = { rn_native_61 = temp_var:rn_nativeb_61 }
+		set_temp_variable = { rn_native_62 = temp_var:rn_nativeb_62 }
+		set_temp_variable = { rn_native_63 = temp_var:rn_nativeb_63 }
 		rn_inline_validate_payload = yes
 		set_temp_variable = { rn_pair_err = temp_var:rn_inline_error }
 		set_temp_variable = { rn_pair_bad = temp_var:rn_inline_bad_index }
@@ -129,6 +193,38 @@ rn_inline_pair_validate = {
 		set_temp_variable = { rn_native_29 = temp_var:rn_paira_29 }
 		set_temp_variable = { rn_native_30 = temp_var:rn_paira_30 }
 		set_temp_variable = { rn_native_31 = temp_var:rn_paira_31 }
+		set_temp_variable = { rn_native_32 = temp_var:rn_paira_32 }
+		set_temp_variable = { rn_native_33 = temp_var:rn_paira_33 }
+		set_temp_variable = { rn_native_34 = temp_var:rn_paira_34 }
+		set_temp_variable = { rn_native_35 = temp_var:rn_paira_35 }
+		set_temp_variable = { rn_native_36 = temp_var:rn_paira_36 }
+		set_temp_variable = { rn_native_37 = temp_var:rn_paira_37 }
+		set_temp_variable = { rn_native_38 = temp_var:rn_paira_38 }
+		set_temp_variable = { rn_native_39 = temp_var:rn_paira_39 }
+		set_temp_variable = { rn_native_40 = temp_var:rn_paira_40 }
+		set_temp_variable = { rn_native_41 = temp_var:rn_paira_41 }
+		set_temp_variable = { rn_native_42 = temp_var:rn_paira_42 }
+		set_temp_variable = { rn_native_43 = temp_var:rn_paira_43 }
+		set_temp_variable = { rn_native_44 = temp_var:rn_paira_44 }
+		set_temp_variable = { rn_native_45 = temp_var:rn_paira_45 }
+		set_temp_variable = { rn_native_46 = temp_var:rn_paira_46 }
+		set_temp_variable = { rn_native_47 = temp_var:rn_paira_47 }
+		set_temp_variable = { rn_native_48 = temp_var:rn_paira_48 }
+		set_temp_variable = { rn_native_49 = temp_var:rn_paira_49 }
+		set_temp_variable = { rn_native_50 = temp_var:rn_paira_50 }
+		set_temp_variable = { rn_native_51 = temp_var:rn_paira_51 }
+		set_temp_variable = { rn_native_52 = temp_var:rn_paira_52 }
+		set_temp_variable = { rn_native_53 = temp_var:rn_paira_53 }
+		set_temp_variable = { rn_native_54 = temp_var:rn_paira_54 }
+		set_temp_variable = { rn_native_55 = temp_var:rn_paira_55 }
+		set_temp_variable = { rn_native_56 = temp_var:rn_paira_56 }
+		set_temp_variable = { rn_native_57 = temp_var:rn_paira_57 }
+		set_temp_variable = { rn_native_58 = temp_var:rn_paira_58 }
+		set_temp_variable = { rn_native_59 = temp_var:rn_paira_59 }
+		set_temp_variable = { rn_native_60 = temp_var:rn_paira_60 }
+		set_temp_variable = { rn_native_61 = temp_var:rn_paira_61 }
+		set_temp_variable = { rn_native_62 = temp_var:rn_paira_62 }
+		set_temp_variable = { rn_native_63 = temp_var:rn_paira_63 }
 	}
 }
 

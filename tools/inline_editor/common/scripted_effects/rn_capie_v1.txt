@@ -4,7 +4,7 @@
 #
 # CAPIE adds capie_* records to the Apply of a registered editor: capie_cap (API level), capie_epoch
 # (the opening epoch read from the carrier, or -1/-2/-3/-4 as a sentinel), capie_nf and per field
-# capie_f<n>_err/_at/_len/_0.._31. These adapters copy a field into the legacy temps rn_native_* /
+# capie_f<n>_err/_at/_len/_0.._63. These adapters copy a field into the legacy temps rn_native_* /
 # rn_nativeb_*, so the unchanged, hash-pinned validators (rn_inline_payload.txt,
 # rn_inline_pair_payload.txt) check it and the existing copies fill the scratch buffers. Codes
 # above 84 (the wider CAPIE alphabet) fail those validators with error 5: Rename Anything draws
@@ -51,7 +51,7 @@ rn_cv1_header = {
 	}
 }
 
-# CAPIE field 1 -> legacy temps rn_native_* (ok/len/0..31) and rn_native_err.
+# CAPIE field 1 -> legacy temps rn_native_* (ok/len/0..63) and rn_native_err.
 rn_cv1_take_1_as_a = {
 	set_temp_variable = { rn_native_ok = 0 }
 	if = {
@@ -92,9 +92,41 @@ rn_cv1_take_1_as_a = {
 	set_temp_variable = { rn_native_29 = temp_var:capie_f1_29 }
 	set_temp_variable = { rn_native_30 = temp_var:capie_f1_30 }
 	set_temp_variable = { rn_native_31 = temp_var:capie_f1_31 }
+	set_temp_variable = { rn_native_32 = temp_var:capie_f1_32 }
+	set_temp_variable = { rn_native_33 = temp_var:capie_f1_33 }
+	set_temp_variable = { rn_native_34 = temp_var:capie_f1_34 }
+	set_temp_variable = { rn_native_35 = temp_var:capie_f1_35 }
+	set_temp_variable = { rn_native_36 = temp_var:capie_f1_36 }
+	set_temp_variable = { rn_native_37 = temp_var:capie_f1_37 }
+	set_temp_variable = { rn_native_38 = temp_var:capie_f1_38 }
+	set_temp_variable = { rn_native_39 = temp_var:capie_f1_39 }
+	set_temp_variable = { rn_native_40 = temp_var:capie_f1_40 }
+	set_temp_variable = { rn_native_41 = temp_var:capie_f1_41 }
+	set_temp_variable = { rn_native_42 = temp_var:capie_f1_42 }
+	set_temp_variable = { rn_native_43 = temp_var:capie_f1_43 }
+	set_temp_variable = { rn_native_44 = temp_var:capie_f1_44 }
+	set_temp_variable = { rn_native_45 = temp_var:capie_f1_45 }
+	set_temp_variable = { rn_native_46 = temp_var:capie_f1_46 }
+	set_temp_variable = { rn_native_47 = temp_var:capie_f1_47 }
+	set_temp_variable = { rn_native_48 = temp_var:capie_f1_48 }
+	set_temp_variable = { rn_native_49 = temp_var:capie_f1_49 }
+	set_temp_variable = { rn_native_50 = temp_var:capie_f1_50 }
+	set_temp_variable = { rn_native_51 = temp_var:capie_f1_51 }
+	set_temp_variable = { rn_native_52 = temp_var:capie_f1_52 }
+	set_temp_variable = { rn_native_53 = temp_var:capie_f1_53 }
+	set_temp_variable = { rn_native_54 = temp_var:capie_f1_54 }
+	set_temp_variable = { rn_native_55 = temp_var:capie_f1_55 }
+	set_temp_variable = { rn_native_56 = temp_var:capie_f1_56 }
+	set_temp_variable = { rn_native_57 = temp_var:capie_f1_57 }
+	set_temp_variable = { rn_native_58 = temp_var:capie_f1_58 }
+	set_temp_variable = { rn_native_59 = temp_var:capie_f1_59 }
+	set_temp_variable = { rn_native_60 = temp_var:capie_f1_60 }
+	set_temp_variable = { rn_native_61 = temp_var:capie_f1_61 }
+	set_temp_variable = { rn_native_62 = temp_var:capie_f1_62 }
+	set_temp_variable = { rn_native_63 = temp_var:capie_f1_63 }
 }
 
-# CAPIE field 2 -> legacy temps rn_nativeb_* (ok/len/0..31) and rn_nativeb_err.
+# CAPIE field 2 -> legacy temps rn_nativeb_* (ok/len/0..63) and rn_nativeb_err.
 rn_cv1_take_2_as_b = {
 	set_temp_variable = { rn_nativeb_ok = 0 }
 	if = {
@@ -135,6 +167,38 @@ rn_cv1_take_2_as_b = {
 	set_temp_variable = { rn_nativeb_29 = temp_var:capie_f2_29 }
 	set_temp_variable = { rn_nativeb_30 = temp_var:capie_f2_30 }
 	set_temp_variable = { rn_nativeb_31 = temp_var:capie_f2_31 }
+	set_temp_variable = { rn_nativeb_32 = temp_var:capie_f2_32 }
+	set_temp_variable = { rn_nativeb_33 = temp_var:capie_f2_33 }
+	set_temp_variable = { rn_nativeb_34 = temp_var:capie_f2_34 }
+	set_temp_variable = { rn_nativeb_35 = temp_var:capie_f2_35 }
+	set_temp_variable = { rn_nativeb_36 = temp_var:capie_f2_36 }
+	set_temp_variable = { rn_nativeb_37 = temp_var:capie_f2_37 }
+	set_temp_variable = { rn_nativeb_38 = temp_var:capie_f2_38 }
+	set_temp_variable = { rn_nativeb_39 = temp_var:capie_f2_39 }
+	set_temp_variable = { rn_nativeb_40 = temp_var:capie_f2_40 }
+	set_temp_variable = { rn_nativeb_41 = temp_var:capie_f2_41 }
+	set_temp_variable = { rn_nativeb_42 = temp_var:capie_f2_42 }
+	set_temp_variable = { rn_nativeb_43 = temp_var:capie_f2_43 }
+	set_temp_variable = { rn_nativeb_44 = temp_var:capie_f2_44 }
+	set_temp_variable = { rn_nativeb_45 = temp_var:capie_f2_45 }
+	set_temp_variable = { rn_nativeb_46 = temp_var:capie_f2_46 }
+	set_temp_variable = { rn_nativeb_47 = temp_var:capie_f2_47 }
+	set_temp_variable = { rn_nativeb_48 = temp_var:capie_f2_48 }
+	set_temp_variable = { rn_nativeb_49 = temp_var:capie_f2_49 }
+	set_temp_variable = { rn_nativeb_50 = temp_var:capie_f2_50 }
+	set_temp_variable = { rn_nativeb_51 = temp_var:capie_f2_51 }
+	set_temp_variable = { rn_nativeb_52 = temp_var:capie_f2_52 }
+	set_temp_variable = { rn_nativeb_53 = temp_var:capie_f2_53 }
+	set_temp_variable = { rn_nativeb_54 = temp_var:capie_f2_54 }
+	set_temp_variable = { rn_nativeb_55 = temp_var:capie_f2_55 }
+	set_temp_variable = { rn_nativeb_56 = temp_var:capie_f2_56 }
+	set_temp_variable = { rn_nativeb_57 = temp_var:capie_f2_57 }
+	set_temp_variable = { rn_nativeb_58 = temp_var:capie_f2_58 }
+	set_temp_variable = { rn_nativeb_59 = temp_var:capie_f2_59 }
+	set_temp_variable = { rn_nativeb_60 = temp_var:capie_f2_60 }
+	set_temp_variable = { rn_nativeb_61 = temp_var:capie_f2_61 }
+	set_temp_variable = { rn_nativeb_62 = temp_var:capie_f2_62 }
+	set_temp_variable = { rn_nativeb_63 = temp_var:capie_f2_63 }
 }
 
 # Reason of a field error for the status line (temp rn_cv1_why): 1 empty, 2 too long, 3 a

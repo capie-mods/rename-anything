@@ -17,8 +17,8 @@ Model, window, field, carrier and selector names in it are the native bridge con
 and must stay byte-identical.
 """
 
-MAXLEN = 32
-"""Maximum number of characters in one name buffer."""
+MAXLEN = 64
+"""Maximum number of characters in one name buffer (32 before; CAPIE sends up to 64)."""
 
 VP_SLOTS = 5
 """Number of victory point rows the Cities tab can show for one state."""

@@ -15,11 +15,18 @@ editor disappears with the panel, but Rename Anything still thinks you are editi
 What to do: open the panel again and apply or cancel the edit. Or apply or cancel before you
 close the panel.
 
-## The text field takes more than 32 characters
+## The text field takes more than 64 characters
 
-The game's text field lets you keep typing past 32 characters. Rename Anything then rejects the
-name with a red line ("Name not accepted: up to 32 characters the game can show.") and changes
-nothing. Shorten the name and press <kbd>Enter</kbd> again.
+The game's text field lets you keep typing past 64 characters. Rename Anything then rejects the
+name with a red line ("Name not accepted: up to 64 characters the game can show.") and changes
+nothing. Shorten the name and press <kbd>Enter</kbd> again. Needs CAPIE with the 64-character
+limit; an older CAPIE still stops at 32.
+
+## A long name does not fit the text field
+
+The field is as wide as 32 of the widest letters, and a name can have 64 characters. Ordinary
+text is narrower, but a very long name can be wider than the field, so you may not see all of it
+while you type. Rename Anything does not cut it; the whole name is applied. <!-- Not checked in the game: how the field scrolls or clips. -->
 
 ## A long leader name runs under the pencil
 

@@ -5,7 +5,7 @@
 #
 # The old name. After the change the old text is gone, so it is kept before, as character codes on the
 # renamed country (rn_prev_n, rn_prev_n_len), drawn by the RN_OLD_<slot> tables in the event:
-#   1. capie_pf1_len / capie_pf1_0..31: the name the editor showed at Apply (its prefill carrier),
+#   1. capie_pf1_len / capie_pf1_0..63: the name the editor showed at Apply (its prefill carrier),
 #      which is the displayed name (player name > cosmetic tag > base name). PROPOSED CAPIE record
 #      (API level 5): the codes of prefill carrier 1, added to the Apply of a grammar editor.
 #   2. otherwise the current player-given name layer (capie_cn_n), when there is one;
@@ -51,6 +51,38 @@ rn_rename_event_capture = {
 		if = { limit = { check_variable = { temp_var:capie_pf1_len > 29 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_29 } }
 		if = { limit = { check_variable = { temp_var:capie_pf1_len > 30 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_30 } }
 		if = { limit = { check_variable = { temp_var:capie_pf1_len > 31 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_31 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 32 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_32 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 33 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_33 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 34 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_34 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 35 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_35 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 36 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_36 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 37 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_37 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 38 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_38 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 39 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_39 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 40 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_40 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 41 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_41 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 42 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_42 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 43 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_43 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 44 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_44 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 45 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_45 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 46 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_46 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 47 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_47 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 48 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_48 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 49 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_49 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 50 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_50 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 51 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_51 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 52 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_52 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 53 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_53 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 54 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_54 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 55 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_55 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 56 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_56 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 57 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_57 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 58 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_58 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 59 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_59 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 60 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_60 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 61 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_61 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 62 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_62 } }
+		if = { limit = { check_variable = { temp_var:capie_pf1_len > 63 } } add_to_array = { rn_prev_n = temp_var:capie_pf1_63 } }
 		set_variable = { rn_prev_n_len = temp_var:capie_pf1_len }
 	}
 	else_if = {

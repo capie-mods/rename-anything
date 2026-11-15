@@ -12,6 +12,7 @@ from inline_checks.constants import (
     ERR_CODE,
     ERR_COOLDOWN,
     ERR_EPOCH,
+    ERR_LENGTH,
     ERR_NATIVE,
     ERR_TARGET,
     GROUP_KEYS,
@@ -203,6 +204,35 @@ class Context:
         )
 
 
+def run_old_capie_payload(ctx: Context) -> int:
+    """A payload from a CAPIE with only 32 slots still applies (new Rename Anything, old CAPIE).
+
+    The old bridge sends ``rn_native(b)_0..31`` and no slot 32 to 63; the missing temporaries read
+    as 0, which is the padding the validator wants.
+
+    Args:
+        ctx: Shared VM inputs.
+
+    Returns:
+        Number of cases.
+    """
+    cases = 0
+    for tag in ("GER", "FRA"):
+        vm = ctx.vm("party", tag)
+        vm.government = "neutrality"
+        vm.persistent["rn_ip_party_group"] = Decimal(4)
+        vm.temp["rn_nativeb_len"] = Decimal(32)  # the longest name the old bridge sends
+        for prefix in ("rn_native", "rn_nativeb"):
+            for i in range(32, MAX_NAME):
+                vm.temp.pop(f"{prefix}_{i}", None)
+        vm.run("rn_inline_pair_apply_party")
+        assert len(vm.requests) == 1, tag
+        setter = get(vm.requests[0], "set_party_name")
+        assert len(get(setter, "long_name")) == 32, tag  # noqa: PLR2004
+        cases += 1
+    return cases
+
+
 def run_party_groups(ctx: Context) -> int:
     """Run the four party groups under every government, plus the I4-M1 placeholder.
 
@@ -302,6 +332,8 @@ def run_placeholder(ctx: Context, tag: str, group: int) -> int:
             ERR_NATIVE,
         ),
         ("forged code 85", lambda v: v.temp.update(rn_nativeb_0=Decimal(85)), ERR_CODE),
+        # 64 is the limit; a payload of 65 (an old CAPIE never sends it) is a length error.
+        ("length 65", lambda v: v.temp.update(rn_nativeb_len=Decimal(MAX_NAME + 1)), ERR_LENGTH),
     ]
     for label, mutate, want in mutations:
         vm = ctx.vm("party", tag)
