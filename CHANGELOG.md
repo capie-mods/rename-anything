@@ -6,6 +6,10 @@ turns the section of the version in `mod/descriptor.mod` into the Workshop chang
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-20
+
+- Marked as made for Hearts of Iron IV 1.20. Needs CAPIE 1.7.2, which supports the 1.20.0.0 game build.
+
 ## [0.5.0] - 2026-11-15
 
 - Names can be up to 64 characters long instead of 32: country name and adjective, leader name,
