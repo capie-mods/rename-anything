@@ -8,7 +8,7 @@ turns the section of the version in `mod/descriptor.mod` into the Workshop chang
 
 ## [0.5.1] - 2026-11-20
 
-- Marked as made for Hearts of Iron IV 1.20. Needs CAPIE 1.7.2, which supports the 1.20.0.0 game build.
+- Marked as made for Hearts of Iron IV 1.20. Needs CAPIE 1.7.2 or newer: 1.7.2 supports the 1.20.0.0 game build, 1.7.3 the 1.20.1.0 build.
 
 ## [0.5.0] - 2026-11-15
 
